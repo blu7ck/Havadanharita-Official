@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Roboto, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { LidarCursor } from "@/components/cursor/LidarCursor";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 /* Arayuzun tamami tek ailede: navbar tasariminda kullanilan neo-grotesk.
    Duz R bacagi, egik kesik t ve genis apertürler Roboto'yu isaret ediyor. */
@@ -61,6 +62,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <LidarCursor />
+
+        {/* Gercek ziyaretcilerden Core Web Vitals olcumu.
+            Bu sitede ozellikle anlamli: acilis sayfasi bir WebGL sahnesi
+            calistiriyor ve laboratuvar testleri o yukun gercek cihazlardaki
+            karsiligini gostermiyor. Cerez kullanmiyor, onay bandi
+            gerektirmiyor, gorunur arayuzu yok.
+            Yalnizca Vercel uzerinde veri toplar; yerelde sessizce durur. */}
+        <SpeedInsights />
       </body>
     </html>
   );

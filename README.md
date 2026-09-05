@@ -120,6 +120,29 @@ biner. Nameserver değiştirilecekse önce MX/SPF/DKIM kayıtları taşınmalı,
 
 ---
 
+## Analitik
+
+**Kurulu:** Vercel Speed Insights (`src/app/layout.tsx`). Gerçek ziyaretçilerden
+Core Web Vitals ölçüyor. Açılış sayfası WebGL sahnesi çalıştırdığı için bu
+ölçüm burada özellikle anlamlı — laboratuvar testleri o yükün gerçek
+cihazlardaki karşılığını göstermiyor. Çerezsiz, onay bandı gerektirmiyor.
+
+**Yayına alırken yapılacaklar** (gerçek alan adı bağlandıktan sonra, önce değil):
+
+- **Google Search Console** — SEO işinin karşılığı orada görünür: hangi sorgu
+  hangi hizmet/proje sayfasına iniyor. Doğrulama gerçek alan adında yapılmalı.
+- **GA4** — Search Console ile eşleştir. **Çerez kullandığı için KVKK onay bandı
+  şart** ve bant "kabul et" denmeden `gtag` yüklememeli. Sitede şu an onay bandı
+  yok; GA4 ile birlikte kurulması gereken bir iş.
+- **Vercel Web Analytics** (isteğe bağlı, tek satır) — çerezsiz olduğu için
+  onay vermeyen ziyaretçileri de sayar. GA4 rakamları onay reddi yüzünden
+  sistematik olarak eksik çıkar; gerçek trafik hacmini bu gösterir.
+
+GA4 mülkünü geçici `*.vercel.app` adresinde açma — sonra gerçek alan adına
+taşımak veriyi kirletir.
+
+---
+
 ## Mimari — bilinmesi gerekenler
 
 **Sayfalar statik kalır.** İçerik veritabanında ama sayfalar build/önbellekte
