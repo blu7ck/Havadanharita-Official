@@ -9,7 +9,9 @@ import { ContactBeat } from "./ContactBeat";
 import { FlightHud } from "./FlightHud";
 import { LandingScroll } from "@/components/scroll/LandingScroll";
 import { ServiceCatalogProvider } from "@/components/services/ServiceCatalog";
+import { CityCatalogProvider } from "@/components/map/CityCatalog";
 import type { Service } from "@/data/service-types";
+import type { City } from "@/data/city-types";
 
 /* WebGL sahnesi sunucuda render edilemez; ayrica ilk boyamayi
    geciktirmemesi icin ayri parca olarak yukleniyor. */
@@ -20,9 +22,10 @@ const SceneRoot = dynamic(() => import("@/components/scene/SceneRoot").then((m) 
 /** Inisin toplam uzunlugu. Kucultmek eforu azaltir, buyutmek akisi yavaslatir. */
 const SCROLL_LENGTH_VH = 340;
 
-export function LandingClient({ services }: { services: Service[] }) {
+export function LandingClient({ services, cities }: { services: Service[]; cities: City[] }) {
   return (
     <ServiceCatalogProvider services={services}>
+    <CityCatalogProvider cities={cities}>
       <SceneRoot />
 
       {/* Anlati katmanlari: hepsi ust uste sabit, gorunurlugu scroll belirliyor.
@@ -45,6 +48,7 @@ export function LandingClient({ services }: { services: Service[] }) {
           geziliyor ama hareket surekli kaliyor - sahneler arasi ani atlama
           denendiginde inisin etkileyiciligi kayboluyordu. */}
       <div style={{ height: `${SCROLL_LENGTH_VH}svh` }} aria-hidden="true" />
+    </CityCatalogProvider>
     </ServiceCatalogProvider>
   );
 }

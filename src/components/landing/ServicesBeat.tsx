@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { BeatLayer } from "./BeatLayer";
 import { BEATS } from "@/lib/timeline";
 import { useServiceCatalog } from "@/components/services/ServiceCatalog";
-import { cities, getCity, totalProjects } from "@/data/cities";
+import { useCityCatalog } from "@/components/map/CityCatalog";
 import { useStore } from "@/lib/store";
 import type { Service } from "@/data/service-types";
+import type { City, Project } from "@/data/city-types";
 
 /**
  * Dik cekim asamasi.
@@ -28,9 +30,11 @@ import type { Service } from "@/data/service-types";
  */
 export function ServicesBeat() {
   const services = useServiceCatalog();
+  const cities = useCityCatalog();
   const activeCity = useStore((s) => s.activeCity);
   const setActiveCity = useStore((s) => s.setActiveCity);
-  const city = activeCity ? getCity(activeCity) : null;
+  const city = activeCity ? (cities.find((c) => c.id === activeCity) ?? null) : null;
+  const totalProjects = cities.reduce((n, c) => n + c.projects.length, 0);
 
   return (
     <BeatLayer beat={BEATS.map}>
@@ -54,7 +58,7 @@ export function ServicesBeat() {
         {/* Alt: secili sehir paneli ve yontem lejanti */}
         <div className="flex flex-col gap-4">
           {city && (
-            <div className="ml-auto w-full max-w-[20rem]">
+            <div className="ml-auto w-full max-w-[22rem]">
               <div className="rounded-xl border border-brand/40 bg-black/80 p-4 backdrop-blur-md">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -78,29 +82,25 @@ export function ServicesBeat() {
                   </button>
                 </div>
 
-                <ul className="mt-3.5 flex flex-col gap-2">
-                  {city.projects.map((p) => {
-                    const service = services.find((x) => x.slug === p.serviceSlug);
-                    return (
-                      <li key={p.id} className="border-l border-brand/40 pl-3">
-                        <div className="flex items-baseline gap-2">
-                          <span className="telemetry text-brand">{service?.code ?? "—"}</span>
-                          <span className="telemetry text-steel">{p.year}</span>
-                          <span className="telemetry ml-auto text-smoke">{p.area}</span>
-                        </div>
-                        <p className="mt-1 text-[0.8125rem] leading-snug text-mist">{p.title}</p>
-                      </li>
-                    );
-                  })}
+                <ul className="mt-3.5 flex flex-col gap-3">
+                  {city.projects.map((p) => (
+                    <ProjectEntry
+                      key={p.id}
+                      project={p}
+                      code={services.find((x) => x.slug === p.serviceSlug)?.code}
+                    />
+                  ))}
                 </ul>
 
                 <Link
-                  href={`/projeler#${city.id}`}
+                  href={`/projeler?sehir=${city.slug}`}
                   data-lidar-target
-                  className="mt-3.5 inline-flex items-center gap-1.5 text-[0.75rem] text-smoke transition-colors
-                             hover:text-brand outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border
+                             border-brand/40 px-4 py-2 font-display text-[0.6875rem] font-bold uppercase
+                             tracking-[0.14em] text-brand transition-colors hover:bg-brand hover:text-void
+                             outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  {city.name} projelerinin tümü
+                  İncele
                   <span aria-hidden="true">→</span>
                 </Link>
               </div>
@@ -111,6 +111,59 @@ export function ServicesBeat() {
         </div>
       </div>
     </BeatLayer>
+  );
+}
+
+/**
+ * Karttaki tek is kaydi.
+ *
+ * Medya OPSIYONEL: dosyasi olmayan is icin cerceve cizilmiyor. Kucuk bir
+ * kartta bos yer tutucu, eksiklik gibi gorunuyor - hizmet sayfasindaki
+ * mantik burada tersine isliyor.
+ */
+function ProjectEntry({ project, code }: { project: Project; code?: string }) {
+  const media = project.media;
+
+  return (
+    <li className="border-l border-brand/40 pl-3">
+      <div className="flex items-baseline gap-2">
+        <span className="telemetry text-brand">{code ?? "—"}</span>
+        {project.year !== null && <span className="telemetry text-steel">{project.year}</span>}
+        {project.area && <span className="telemetry ml-auto text-smoke">{project.area}</span>}
+      </div>
+
+      <p className="mt-1 text-[0.8125rem] leading-snug text-mist">{project.title}</p>
+
+      {project.client && (
+        <p className="mt-0.5 text-[0.75rem] leading-snug text-steel">{project.client}</p>
+      )}
+
+      {media && (
+        <div className="relative mt-2 aspect-video w-full overflow-hidden rounded-lg border border-ash/60 bg-black/60">
+          {media.kind === "video" ? (
+            <video
+              src={media.src}
+              poster={media.poster}
+              muted
+              loop
+              autoPlay
+              playsInline
+              preload="metadata"
+              aria-label={media.alt}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <Image
+              src={media.src}
+              alt={media.alt}
+              fill
+              sizes="22rem"
+              className="object-cover"
+            />
+          )}
+        </div>
+      )}
+    </li>
   );
 }
 

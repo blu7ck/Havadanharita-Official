@@ -14,6 +14,7 @@ import { signOut } from "../actions";
 const NAV = [
   { href: "/admin", label: "Genel bakış", exact: true },
   { href: "/admin/hizmetler", label: "Hizmetler", exact: false },
+  { href: "/admin/sahalar", label: "Sahalar", exact: false },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {

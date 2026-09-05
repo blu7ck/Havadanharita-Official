@@ -5,8 +5,9 @@ import { PageShell } from "@/components/layout/PageShell";
 import { ServiceFrame } from "@/components/services/ServiceFrame";
 import { JsonLd } from "@/components/seo/JsonLd";
 import type { Service } from "@/data/service-types";
+import type { City } from "@/data/city-types";
 import { getServices, getServiceBySlug } from "@/lib/content/services";
-import { cities } from "@/data/cities";
+import { getCities } from "@/lib/content/cities";
 import { company } from "@/data/company";
 
 /**
@@ -56,7 +57,7 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const services = await getServices();
+  const [services, cities] = await Promise.all([getServices(), getCities()]);
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
 
@@ -347,7 +348,7 @@ function Faq({ items, title }: { items: Svc["faq"]; title: string }) {
   );
 }
 
-function RelatedFields({ cities: list }: { cities: typeof cities }) {
+function RelatedFields({ cities: list }: { cities: City[] }) {
   return (
     <section className="mt-16">
       <SectionHeading>Bu yöntemin kullanıldığı sahalar</SectionHeading>
@@ -355,7 +356,7 @@ function RelatedFields({ cities: list }: { cities: typeof cities }) {
         {list.map((c) => (
           <li key={c.id}>
             <Link
-              href={`/projeler#${c.id}`}
+              href={`/projeler?sehir=${c.slug}`}
               data-lidar-target
               className="group inline-flex items-baseline gap-2 rounded-full border border-ash/70 bg-carbon/60 px-3.5 py-2
                          transition-colors hover:border-brand/50 hover:bg-graphite

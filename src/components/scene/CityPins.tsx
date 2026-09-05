@@ -5,8 +5,8 @@ import { Html } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLOBE_RADIUS, latLonToVec3, surfaceNormal } from "@/lib/geo";
-import { cities } from "@/data/cities";
 import { useServiceCatalog } from "@/components/services/ServiceCatalog";
+import { useCityCatalog } from "@/components/map/CityCatalog";
 import { useStore } from "@/lib/store";
 import { viewport, range, smoothstep } from "@/lib/viewport-state";
 
@@ -38,6 +38,7 @@ type PinRefs = {
 
 export function CityPins() {
   const services = useServiceCatalog();
+  const cities = useCityCatalog();
   const activeCity = useStore((s) => s.activeCity);
   const setActiveCity = useStore((s) => s.setActiveCity);
   const camera = useThree((s) => s.camera);
@@ -53,7 +54,7 @@ export function CityPins() {
         position: latLonToVec3(c.lat, c.lon, GLOBE_RADIUS + 0.2),
         normal: surfaceNormal(c.lat, c.lon),
       })),
-    [services]
+    [services, cities]
   );
 
   useFrame(() => {

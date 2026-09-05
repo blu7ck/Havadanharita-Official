@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getServices } from "@/lib/content/services";
+import { getRoutableProjects } from "@/lib/content/projects";
 
 const SITE = "https://havadanharita.com";
 
@@ -12,7 +13,7 @@ const SITE = "https://havadanharita.com";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const services = await getServices();
+  const [services, projects] = await Promise.all([getServices(), getRoutableProjects()]);
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE, lastModified: now, changeFrequency: "monthly", priority: 1 },
@@ -29,5 +30,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...servicePages];
+  /* Adresi olmayan proje detay sayfasi almiyor, site haritasina da
+     girmiyor - var olmayan bir URL'yi bildirmek 404 uretir. */
+  const projectPages: MetadataRoute.Sitemap = projects.map((p) => ({
+    url: `${SITE}/projeler/${p.slug}`,
+    lastModified: now,
+    changeFrequency: "yearly",
+    priority: 0.6,
+  }));
+
+  return [...staticPages, ...servicePages, ...projectPages];
 }
