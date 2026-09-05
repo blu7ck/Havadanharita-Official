@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   HAVADAN HARITA — tasarim sistemi
+   Kural: mavi/lacivert yok. Sahne siyah uzay + altin terminator uzerine kurulu,
+   tek vurgu rengi marka sarisi. Derinlik maviyle degil, sicak sari rampasiyla
+   ve notr gri katmanlarla kuruluyor.
+   ========================================================================== */
+
+@theme {
+  /* --- notr katmanlar (koyudan aciga) --- */
+  --color-void: #000000;
+  --color-black: #070707;
+  --color-carbon: #0f0f0f;
+  --color-graphite: #171717;
+  --color-ash: #242424;
+  /* Ikincil metin tonu. #3a3a3a idi; siyah zeminde okunmuyordu ve
+     adres, yil, alan etiketi gibi gercek bilgiler bu tonda yaziliyor.
+     Simdiki deger siyah uzerinde ~5:1 kontrast veriyor. */
+  --color-steel: #63696e;
+  --color-smoke: #7a7a7a;
+  --color-mist: #b4b4b4;
+  --color-paper: #ffffff;
+
+  /* --- marka sarisi ve rampasi (mavinin yerini bu tutuyor) --- */
+  --color-brand: #ffcd00;
+  --color-brand-bright: #ffe45c;
+  --color-brand-deep: #c69e00;
+  --color-brand-dark: #6b5500;
+  --color-brand-ink: #241c00;
+
+  /* --- sahne atmosferi ---
+     Dunya kendi dogal renginde: atmosfer kenari soguk mavi, govde notr
+     koyu. Sari yalnizca marka vurgusu olarak kaliyor (harita vektorleri,
+     pinler, UI). Sahneyi bastan asagi sariya boyamak kasvet yaratiyordu;
+     soguk dunya + sicak marka vurgusu kontrasti hem ferahlatiyor hem de
+     sariyi gercekten one cikariyor. */
+  --color-atmo: #6cb8f0;       /* atmosfer kenari - dunyanin ince mavi halkasi */
+  --color-atmo-deep: #2a5f8f;  /* atmosferin ic kismi */
+  --color-earth-lit: #18242e;  /* gunduz tarafi - soguk, cok koyu */
+  --color-earth-dark: #070a0d;  /* gece tarafi */
+  --color-frost: #dfe6ec;      /* kirik soguk beyaz - harita isaretleri */
+  --color-fog: #9aa4ac;        /* soguk gri */
+  --color-forest: #262c2a;     /* desature orman */
+  --color-strait: #141a1f;     /* bogaz suyu */
+
+  /* --- tipografi ---
+     Arayuzun tamami tek grotesk ailede; mono yalnizca telemetride
+     (koordinat, irtifa) kullaniliyor. */
+  --font-display: var(--font-roboto), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-roboto), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-mono-tech), ui-monospace, "SF Mono", monospace;
+
+  /* --- hareket --- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto; /* scroll akisini Lenis yonetiyor */
+  }
+
+  body {
+    background-color: var(--color-black);
+    color: var(--color-mist);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-void);
+  }
+
+  /* Ozel imlec (LiDAR drone) aktifken sistem imlecini gizle.
+     Dokunmatik cihazlarda ve isaretleyicisi kaba olanlarda devre disi. */
+  @media (hover: hover) and (pointer: fine) {
+    body[data-lidar-cursor="on"],
+    body[data-lidar-cursor="on"] * {
+      cursor: none;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-black);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-ash);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-brand-dark);
+  }
+}
+
+@layer utilities {
+  /* Bolum etiketi: "Hizmetlerimiz", "Hakkimizda" gibi ust basliklar.
+     Mono degil - arayuz fontu. Mono birakildiginda hem okunmuyor hem de
+     teknik telemetriyle ayni dili konusup hiyerarsiyi bozuyordu. */
+  .tech-label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mist);
+  }
+
+  /* Telemetri: koordinat, irtifa, olcum degerleri. Sabit genislik. */
+  .telemetry {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* Ince tarama cizgisi dokusu - LiDAR hissi */
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(255 205 0 / 0.05) 0px,
+      rgb(255 205 0 / 0.05) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Hareket hassasiyeti: kullanicinin sistem tercihine saygi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Navbar yerlesme hareketi
+   --dock: 0 = acilis sahnesinde logonun altinda, 1 = ust bara yapismis.
+   Deger her karede JS ile yaziliyor; burada sadece nasil yorumlandigi duruyor.
+   Konum icin `top` yerine transform kullaniliyor - layout tetiklemez.
+   -------------------------------------------------------------------------- */
+.nav-dock {
+  top: 1.25rem;
+  transform: translateY(calc((1 - var(--dock, 0)) * (60svh - 1.25rem)));
+  will-change: transform;
+}
+
+.nav-mark {
+  max-width: calc(var(--dock, 1) * 15rem);
+  opacity: var(--dock, 1);
+  overflow: hidden;
+  transition: opacity 200ms linear;
+}
+
+/* HUD kaydirma ipucu: seridin icinde asagi akan isik */
+@keyframes hud-drop {
+  0% { transform: translateY(-100%); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(300%); opacity: 0; }
+}
+
+/* Referans seridi - kesintisiz yatay akis */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* --------------------------------------------------------------------------
+   Anlati katmanlari
+   Katmanin kendisi tiklamalari gecirir; yalnizca gercek etkilesimli ogeler
+   imleci yakalar. Aksi halde ekrani kaplayan katman, altindaki 3B sehir
+   pinlerine tiklamayi tamamen engelliyor.
+   -------------------------------------------------------------------------- */
+.beat-layer {
+  pointer-events: none;
+}
+
+.beat-layer a,
+.beat-layer button,
+.beat-layer input,
+.beat-layer textarea,
+.beat-layer select,
+.beat-layer [data-interactive] {
+  pointer-events: auto;
+}

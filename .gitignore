@@ -1,0 +1,21 @@
+node_modules/
+.next/
+out/
+build/
+.env*.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Yerel ortam dosyalari (ornek dosya haric)
+.env
+.env.*
+!.env.example
+
+# Tasarim taslaklari (repo disi)
+begin/
+
+# Gunlukler
+*.log
+npm-debug.log*
