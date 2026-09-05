@@ -19,3 +19,7 @@ begin/
 # Gunlukler
 *.log
 npm-debug.log*
+
+# Kurulum notlari (kisisel calisma dosyasi)
+# Gerekli bilgiler README.md icinde; bu dosya repo disinda tutuluyor.
+supabase/KURULUM.md
