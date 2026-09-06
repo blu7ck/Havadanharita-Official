@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { orgRef, organizationNode } from "@/lib/structured-data";
 import { CartaXEmbed } from "@/components/cartax/CartaXEmbed";
 import { getRoutableProjects, getProjectBySlug } from "@/lib/content/projects";
 import { getServices } from "@/lib/content/services";
@@ -81,12 +82,13 @@ export default async function ProjectDetailPage({
               description: project.summary || project.title,
               url: `${SITE_URL}/projeler/${project.slug}`,
               ...(project.year !== null ? { dateCreated: String(project.year) } : {}),
-              creator: {
-                "@type": "Organization",
-                name: "Havadan Harita",
-                legalName: company.legalName,
-                url: SITE_URL,
-              },
+              creator: orgRef,
+              /* Isin kimin icin yapildigi. Kurum adi sayfada zaten
+                 yaziyor ama makine tarafinda karsiligi yoktu; "hangi
+                 belediyelerle calisilmis" sorusunun cevabi bu alan. */
+              ...(project.client
+                ? { sponsor: { "@type": "Organization", name: project.client } }
+                : {}),
               /* Coğrafi kapsam bu is icin anlamli bir isaretleme: harita
                  uretimi mekana bagli bir cikti. */
               spatialCoverage: {
@@ -108,6 +110,9 @@ export default async function ProjectDetailPage({
                   }
                 : {}),
             },
+            /* Kurulusun tam tanimi: `creator` yalnizca kimlige referans
+               veriyor, tanim grafikte bir kez bulunmali. */
+            organizationNode(),
             {
               "@type": "BreadcrumbList",
               itemListElement: [

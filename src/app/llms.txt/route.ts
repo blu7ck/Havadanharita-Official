@@ -57,7 +57,15 @@ export async function GET() {
     lines.push("## Örnek projeler");
     lines.push("");
     for (const p of projects) {
-      const bits = [p.city.name, p.year !== null ? String(p.year) : null, p.area || null]
+      /* Kurum adi listeye DAHIL: "hangi belediyelerle calismislar"
+         sorusunun cevabi burada olmazsa modelin her proje sayfasini
+         ayri ayri acmasi gerekiyor. */
+      const bits = [
+        p.city.name,
+        p.client || null,
+        p.year !== null ? String(p.year) : null,
+        p.area || null,
+      ]
         .filter(Boolean)
         .join(" · ");
       const summary = p.summary || `${p.city.name} bölgesinde yürütülen çalışma.`;
