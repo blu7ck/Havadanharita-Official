@@ -17,8 +17,9 @@
  *
  * IKI FARKLI KIRPMA var ve sebebi su:
  *
- *   Ikonlar YAZISIZ isareti kullaniyor - yalnizca sari kanat ve pervane.
- *   Sekme ikonu cogu zaman 16-32px cizilir; o olcekte "HAVADAN HARITA"
+ *   Ikonlar YAZISIZ ROZETI kullaniyor - ust chevron ile alt kanat, arada
+ *   kalan yazi bandi atilmis halde. Sekme ikonu cogu zaman 16-32px
+ *   cizilir; o olcekte "HAVADAN HARITA"
  *   yazisi okunmuyor, gri bir lekeye donusup isaretin siluetini de
  *   bulaniklastiriyor. Yazi atilinca 16px'te bile kanat silueti ayirt
  *   ediliyor.
@@ -68,34 +69,76 @@ async function sinirlar(dosya) {
     return { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1, bottom: y1 };
   };
 
+  /* Beyaz pikselin satir bazinda sayimi: ust chevron ile yazi arasindaki
+     bosluk buradan bulunuyor. */
+  const beyazSatir = new Array(H).fill(0);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * C;
+      if (data[i + 3] > 128 && data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200) beyazSatir[y]++;
+    }
+  }
+
   return {
     gorunur: kutu((r, g, b, a) => a > 128 && (r > 40 || g > 40 || b > 40)),
     beyaz: kutu((r, g, b, a) => a > 128 && r > 200 && g > 200 && b > 200),
+    beyazSatir,
   };
 }
 
-const { gorunur, beyaz } = await sinirlar(KAYNAK);
+const { gorunur, beyaz, beyazSatir } = await sinirlar(KAYNAK);
 
-/* Yazinin hemen altindan kes. Pay, yazinin alt kavislerinin
-   (Ğ, ğ gibi) tasmasina karsi. */
+/**
+ * Yazisiz rozet: ust chevron ile alt kanat, aralarindaki yazi bandi
+ * atilarak birlestiriliyor.
+ *
+ * Bir ara yalnizca alt kanat kullanilmisti; chevron olmadan isaret
+ * rozet olmaktan cikip siyah zeminde tek basina duran sari bir kanca
+ * gibi gorunuyordu. Chevron geri gelince silueti yine bir amblem.
+ */
+
+/* Chevron nerede bitiyor: ustten asagi inerken beyazin ilk kez sifira
+   dustugu satir. Bir pay geri cekiliyor cunku o bosluga "HARİTA"daki
+   İ'nin noktasi denk geliyor - kesilmezse rozetin ustunde aciklanamaz
+   bir benek kaliyor. */
+let chevronAlt = gorunur.top;
+for (let y = gorunur.top + 1; y <= beyaz.bottom; y++) {
+  if (beyazSatir[y] === 0) { chevronAlt = y; break; }
+}
 const pay = Math.round(gorunur.height * 0.02);
-const isaretUst = beyaz.bottom + pay;
-const yazisiz = {
-  left: gorunur.left,
-  top: isaretUst,
-  width: gorunur.width,
-  height: gorunur.top + gorunur.height - isaretUst,
-};
+chevronAlt -= pay;
+
+/* Alt parca yazinin hemen altindan basliyor. Pay kucuk: pervane yaziya
+   yakin duruyor, cok asagi inilirse ucu kesiliyor. */
+const kanatUst = beyaz.bottom + 4;
+
+const chevron = { left: gorunur.left, top: gorunur.top, width: gorunur.width, height: chevronAlt - gorunur.top };
+const kanat = { left: gorunur.left, top: kanatUst, width: gorunur.width, height: gorunur.bottom - kanatUst + 1 };
 
 console.log("tam kilit :", JSON.stringify(gorunur));
-console.log("yazısız   :", JSON.stringify(yazisiz));
+console.log("chevron   :", JSON.stringify(chevron));
+console.log("kanat     :", JSON.stringify(kanat));
 
 const kilitBuf = await sharp(KAYNAK).extract(gorunur).toBuffer();
-const isaretBuf = await sharp(KAYNAK).extract(yazisiz).toBuffer();
+
+const isaretBuf = await sharp({
+  create: {
+    width: gorunur.width,
+    height: chevron.height + kanat.height,
+    channels: 4,
+    background: SIYAH,
+  },
+})
+  .composite([
+    { input: await sharp(KAYNAK).extract(chevron).toBuffer(), left: 0, top: 0 },
+    { input: await sharp(KAYNAK).extract(kanat).toBuffer(), left: 0, top: chevron.height },
+  ])
+  .png()
+  .toBuffer();
 
 /* --- ikonlar --- */
-/* Kenar boslugu dar: isaret 3:1 oraninda, karede zaten dikeyde bol yer
-   kaliyor. Genis bir pay eklemek onu iyice kucultuyordu. */
+/* Kenar boslugu dar: rozet yatay (yaklasik 2,4:1), karede zaten dikeyde
+   bol yer kaliyor. Genis bir pay eklemek onu iyice kucultuyordu. */
 const IKON_KENAR = 0.03;
 
 async function ikon(hedef, boyut) {
