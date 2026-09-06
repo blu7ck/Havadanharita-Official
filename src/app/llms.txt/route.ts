@@ -69,7 +69,7 @@ export async function GET() {
   lines.push("");
   lines.push(`- [Hizmetlerin tamamı](${absoluteUrl("/hizmetler")}): Yöntem kataloğunun tümü, tek sayfada.`);
   lines.push(
-    `- [Örnek projeler](${absoluteUrl("/projeler")}): Yöntem, şehir ve yıla göre filtrelenebilir iş listesi. Bir bölümünün verisi tarayıcıdan doğrudan incelenebiliyor.`
+    `- [Örnek projeler](${absoluteUrl("/projeler")}): Yönteme ve şehre göre filtrelenebilir iş listesi. Bir bölümünün verisi tarayıcıdan doğrudan incelenebiliyor.`
   );
   lines.push(`- [Referanslar](${absoluteUrl("/referanslar")}): Birlikte çalışılan kurumlar.`);
   lines.push(`- [İletişim](${absoluteUrl("/iletisim")}): ${company.email} · ${company.phone.display}`);

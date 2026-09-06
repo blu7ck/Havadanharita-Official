@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { sayfaMeta } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { itemListGraph } from "@/lib/structured-data";
 import { PageShell } from "@/components/layout/PageShell";
 import { getServices } from "@/lib/content/services";
 import { getProjects, projectFilters } from "@/lib/content/projects";
 import { ProjectExplorer } from "./ProjectExplorer";
 
+/* 155 karakterin altinda tutuldu - fazlasini Google kesiyor. */
 export const metadata: Metadata = sayfaMeta({
   title: "Örnek Projeler",
   description:
-    "Türkiye genelinde tamamlanan havadan haritalama, LiDAR tarama, batimetri ve 3B modelleme işlerinden örnekler. Bir bölümü tarayıcıdan doğrudan incelenebiliyor.",
+    "Türkiye genelinde tamamlanan havadan haritalama, LiDAR tarama, batimetri ve 3B modelleme işleri. Bir bölümü tarayıcıdan doğrudan incelenebiliyor.",
   path: "/projeler",
 });
 
@@ -34,34 +37,53 @@ export default async function ProjectsPage() {
      basilmiyor, secenegi olmayan uc filtre bozuk gorunuyor. */
   const empty = projects.length === 0;
 
+  /* Yalnizca kendi sayfasi OLAN isler listeleniyor: adresi olmayan bir
+     kayda ItemList icinde yer vermek olmayan bir sayfaya isaret etmek
+     olurdu. */
+  const routable = projects.filter((p) => p.slug);
+
   return (
-    <PageShell
-      wide
-      eyebrow="Örnek Projeler"
-      title={
-        empty ? (
-          <>
-            Saha çalışmalarımız <span className="text-brand">yakında burada.</span>
-          </>
-        ) : (
-          <>
-            {cities.length} şehirde{" "}
-            <span className="text-brand">{projects.length} saha çalışması.</span>
-          </>
-        )
-      }
-      lead={
-        empty
-          ? "Tamamlanan işler yayına alındıkça bu listede yer alacak. Sektörünüze yakın bir referans arıyorsanız iletişime geçin, benzer ölçekteki çalışmaların detaylarını paylaşalım."
-          : withViewer > 0
-            ? `Aşağıdaki liste yürütülen işlerden bir kesittir. ${withViewer} tanesinin verisi tarayıcıdan doğrudan incelenebiliyor — indirme ya da yazılım kurulumu gerekmiyor.`
-            : "Aşağıdaki liste yürütülen işlerden bir kesittir. Sektörünüze yakın bir referans arıyorsanız iletişime geçin, benzer ölçekteki çalışmaların detaylarını paylaşalım."
-      }
-    >
-      {/* Suspense YOK: filtre bileseni adres cubugunu baglandiktan sonra
-          okuyor, dolayisiyla sunucu render'i tum kartlari uretiyor ve
-          hepsi HTML'e giriyor (bkz. ProjectExplorer). */}
-      {!empty && <ProjectExplorer projects={projects} services={services} cities={cities} />}
-    </PageShell>
+    <>
+      {/* Adresi olan isler bir ItemList: liste sayfasinin gezinti degil
+          icerik oldugunu, her ogenin kendi sayfasi bulundugunu soyluyor. */}
+      {routable.length > 0 && (
+        <JsonLd
+          data={itemListGraph({
+            id: "/projeler",
+            name: "Havadan Harita örnek projeleri",
+            items: routable.map((p) => ({ url: `/projeler/${p.slug}`, name: p.title })),
+          })}
+        />
+      )}
+
+      <PageShell
+        wide
+        eyebrow="Örnek Projeler"
+        title={
+          empty ? (
+            <>
+              Saha çalışmalarımız <span className="text-brand">yakında burada.</span>
+            </>
+          ) : (
+            <>
+              {cities.length} şehirde{" "}
+              <span className="text-brand">{projects.length} saha çalışması.</span>
+            </>
+          )
+        }
+        lead={
+          empty
+            ? "Tamamlanan işler yayına alındıkça bu listede yer alacak. Sektörünüze yakın bir referans arıyorsanız iletişime geçin, benzer ölçekteki çalışmaların detaylarını paylaşalım."
+            : withViewer > 0
+              ? `Aşağıdaki liste yürütülen işlerden bir kesittir. ${withViewer} tanesinin verisi tarayıcıdan doğrudan incelenebiliyor — indirme ya da yazılım kurulumu gerekmiyor.`
+              : "Aşağıdaki liste yürütülen işlerden bir kesittir. Sektörünüze yakın bir referans arıyorsanız iletişime geçin, benzer ölçekteki çalışmaların detaylarını paylaşalım."
+        }
+      >
+        {/* Suspense YOK: filtre bileseni adres cubugunu baglandiktan sonra
+            okuyor, dolayisiyla sunucu render'i tum kartlari uretiyor ve
+            hepsi HTML'e giriyor (bkz. ProjectExplorer). */}
+        {!empty && <ProjectExplorer projects={projects} services={services} cities={cities} />}
+      </PageShell>
+    </>
   );
 }

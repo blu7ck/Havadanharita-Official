@@ -8,7 +8,7 @@ import { partners } from "@/data/partners";
 export const metadata: Metadata = sayfaMeta({
   title: "Referanslar",
   description:
-    "Havadan Harita'nın birlikte çalıştığı kurumlar ve iş ortakları.",
+    "Havadan Harita'nın birlikte çalıştığı kurumlar ve iş ortakları; CartaX görüntüleme platformunun geliştiricisi Fixurelabs dahil.",
   path: "/referanslar",
 });
 

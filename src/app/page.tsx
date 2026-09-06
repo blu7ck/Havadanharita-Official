@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL, MARKA_KARTI } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { homeGraph } from "@/lib/structured-data";
 import { LandingClient } from "@/components/landing/LandingClient";
 import { getServices } from "@/lib/content/services";
 import { getCities } from "@/lib/content/cities";
@@ -23,5 +25,16 @@ export default async function Home() {
     getCities(),
     getLandingContent(),
   ]);
-  return <LandingClient services={services} cities={cities} landing={landing} />;
+
+  return (
+    <>
+      {/* Kurulus, site ve iki ofis. Sahne bir istemci bileseni ve WebGL
+          tuvali; arama motorunun okuyacagi kurumsal bilgi hicbir yerde
+          isaretlenmemisti. Buradaki dugumler `@id` tasidigi icin diger
+          sayfalardaki ayni kimlikli dugumlerle birlesiyor
+          (bkz. lib/structured-data.ts). */}
+      <JsonLd data={homeGraph()} />
+      <LandingClient services={services} cities={cities} landing={landing} />
+    </>
+  );
 }

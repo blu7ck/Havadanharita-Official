@@ -31,8 +31,10 @@ export const metadata: Metadata = {
     default: "Havadan Harita | Drone ile Haritalama, Fotogrametri ve LiDAR",
     template: "%s | Havadan Harita",
   },
+  /* 155 karakterin altinda: fazlasini Google kesiyor ve cumle yarida
+     kaliyor. */
   description:
-    "İnsansız hava araçlarıyla yüksek hassasiyetli haritalama: fotogrametri, LiDAR lazer tarama, ortofoto, sayısal yüzey modeli ve 3B modelleme hizmetleri.",
+    "İnsansız hava araçlarıyla yüksek hassasiyetli haritalama: fotogrametri, LiDAR tarama, ortofoto, sayısal yüzey modeli ve 3B modelleme.",
   keywords: [
     "havadan haritalama",
     "drone harita",

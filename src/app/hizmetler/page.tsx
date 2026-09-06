@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { sayfaMeta } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { itemListGraph } from "@/lib/structured-data";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { ServiceFrame } from "@/components/services/ServiceFrame";
 import type { Service } from "@/data/service-types";
 import { getServices } from "@/lib/content/services";
 
+/* Aciklama 155 karakterin altinda: Google bundan uzunu kesiyor ve cumle
+   yarida kaliyor. Onceki hali 169 karakterle butun yontemleri saymaya
+   calisiyordu; liste zaten sayfada. */
 export const metadata: Metadata = sayfaMeta({
   title: "Hizmetlerimiz",
   description:
-    "Hava LiDAR, yersel lazer tarama, drone ile haritalama, fotogrametri, halihazır harita üretimi, dijital ikiz ve BIM, batimetri, CBS veri üretimi ve coğrafi analizler.",
+    "Hava LiDAR, yersel lazer tarama, drone ile haritalama, fotogrametri, halihazır harita üretimi, batimetri ve 3B modelleme — on yöntem, tek sayfada.",
   path: "/hizmetler",
 });
 
@@ -33,34 +38,48 @@ export default async function ServicesPage() {
   const services = await getServices();
 
   return (
-    <PageShell
-      wide
-      eyebrow="Hizmetlerimiz"
-      title={
-        <>
-          Her arazi tipine ve her doğruluk beklentisine{" "}
-          <span className="text-brand">karşılık gelen bir yöntem.</span>
-        </>
-      }
-      lead="Alanın büyüklüğü, bitki örtüsü ve istenen doğruluk hangi yöntemin kullanılacağını belirler. Aşağıda her yöntemin ne işe yaradığı, nerede kullanıldığı ve neyi teslim ettiği ayrı ayrı duruyor."
-    >
-      {/* Katalog bosken (hepsi silinmis ya da yayindan kaldirilmis) seritle
-          bolumler hic basilmiyor; bos bir gezinme seridi ve arkasindaki
-          bosluk sayfayi bozuk gosteriyordu. */}
+    <>
+      {/* Katalogun bir gezinti menusu degil ICERIK oldugunu soyluyor;
+          her yontem kendi detay sayfasina isaret ediyor. */}
       {services.length > 0 && (
-        <>
-          <ServiceIndex services={services} />
-
-          <div className="mt-16 flex flex-col gap-20 md:gap-28">
-            {services.map((s, i) => (
-              <ServiceSection key={s.slug} service={s} index={i} />
-            ))}
-          </div>
-        </>
+        <JsonLd
+          data={itemListGraph({
+            id: "/hizmetler",
+            name: "Havadan Harita hizmetleri",
+            items: services.map((s) => ({ url: `/hizmetler/${s.slug}`, name: s.title })),
+          })}
+        />
       )}
 
-      <ClosingCta />
-    </PageShell>
+      <PageShell
+        wide
+        eyebrow="Hizmetlerimiz"
+        title={
+          <>
+            Her arazi tipine ve her doğruluk beklentisine{" "}
+            <span className="text-brand">karşılık gelen bir yöntem.</span>
+          </>
+        }
+        lead="Alanın büyüklüğü, bitki örtüsü ve istenen doğruluk hangi yöntemin kullanılacağını belirler. Aşağıda her yöntemin ne işe yaradığı, nerede kullanıldığı ve neyi teslim ettiği ayrı ayrı duruyor."
+      >
+        {/* Katalog bosken (hepsi silinmis ya da yayindan kaldirilmis) seritle
+            bolumler hic basilmiyor; bos bir gezinme seridi ve arkasindaki
+            bosluk sayfayi bozuk gosteriyordu. */}
+        {services.length > 0 && (
+          <>
+            <ServiceIndex services={services} />
+
+            <div className="mt-16 flex flex-col gap-20 md:gap-28">
+              {services.map((s, i) => (
+                <ServiceSection key={s.slug} service={s} index={i} />
+              ))}
+            </div>
+          </>
+        )}
+
+        <ClosingCta />
+      </PageShell>
+    </>
   );
 }
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { ServiceFrame } from "@/components/services/ServiceFrame";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { orgRef, organizationNode } from "@/lib/structured-data";
 import type { Service } from "@/data/service-types";
 import type { City } from "@/data/city-types";
 import { getServices, getServiceBySlug } from "@/lib/content/services";
@@ -82,14 +83,7 @@ export default async function ServiceDetailPage({
               serviceType: service.title,
               description: service.summary,
               url: `${SITE_URL}/hizmetler/${service.slug}`,
-              provider: {
-                "@type": "Organization",
-                name: "Havadan Harita",
-                legalName: company.legalName,
-                url: SITE_URL,
-                email: company.email,
-                telephone: company.phone.display,
-              },
+              provider: orgRef,
               areaServed: { "@type": "Country", name: "Türkiye" },
               hasOfferCatalog: {
                 "@type": "OfferCatalog",
@@ -100,6 +94,7 @@ export default async function ServiceDetailPage({
                 })),
               },
             },
+            organizationNode(),
             {
               "@type": "FAQPage",
               "@id": `${SITE_URL}/hizmetler/${service.slug}#faq`,
