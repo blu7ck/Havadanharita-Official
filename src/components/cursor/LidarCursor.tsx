@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { viewport, damp } from "@/lib/viewport-state";
+import { useMediaQuery, CINEMATIC_QUERY } from "@/lib/use-media-query";
 
 /**
  * Imleci belirli bir mesafeden takip eden, hedefi lazer yelpazesiyle tarayan drone.
@@ -29,8 +30,15 @@ export function LidarCursor() {
   const pathname = usePathname();
   const onLanding = pathname === "/";
 
+  /* Dar ekranda acilis sayfasi duz kurumsal surumu gosteriyor
+     (bkz. landing/MobileHome); takipci drone o surumun dili degil.
+     Gercek telefonlar zaten `pointer: fine` testini gecemiyor, bu kosul
+     dar pencereli masaustunu de ayni yere getiriyor. Kanca bilesende
+     okunuyor ki pencere esikten gecince efekt yeniden kurulsun. */
+  const wide = useMediaQuery(CINEMATIC_QUERY);
+
   useEffect(() => {
-    if (!onLanding) return;
+    if (!onLanding || !wide) return;
 
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -213,7 +221,7 @@ export function LidarCursor() {
       window.removeEventListener("scroll", onScroll);
       delete document.body.dataset.lidarCursor;
     };
-  }, [onLanding]);
+  }, [onLanding, wide]);
 
   if (!onLanding) return null;
 

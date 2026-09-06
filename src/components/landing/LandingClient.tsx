@@ -6,10 +6,12 @@ import { HeroBeat } from "./HeroBeat";
 import { ServicesBeat } from "./ServicesBeat";
 import { ContactBeat } from "./ContactBeat";
 import { FlightHud } from "./FlightHud";
+import { MobileHome } from "./MobileHome";
 import { LandingScroll } from "@/components/scroll/LandingScroll";
 import { ServiceCatalogProvider } from "@/components/services/ServiceCatalog";
 import { CityCatalogProvider } from "@/components/map/CityCatalog";
 import { LandingContentProvider } from "./LandingContent";
+import { useMediaQuery, CINEMATIC_QUERY } from "@/lib/use-media-query";
 import type { Service } from "@/data/service-types";
 import type { City } from "@/data/city-types";
 import type { LandingContent } from "@/data/landing";
@@ -23,6 +25,22 @@ const SceneRoot = dynamic(() => import("@/components/scene/SceneRoot").then((m) 
 /** Inisin toplam uzunlugu. Kucultmek eforu azaltir, buyutmek akisi yavaslatir. */
 const SCROLL_LENGTH_VH = 340;
 
+/**
+ * Acilis sayfasinin iki surumu.
+ *
+ * Buyuk ekranlarda sinematik inis, kucuk ekranlarda duz kurumsal sayfa
+ * (bkz. MobileHome). Ayrim CSS ile degil MONTAJ ile yapiliyor: WebGL
+ * sahnesi, Lenis scroll surucusu ve HUD telefonda hic yuklenmiyor - CSS
+ * ile gizlemek her seyi indirip sonra saklamak olurdu.
+ *
+ * `useMediaQuery` sunucuda `false` donuyor, dolayisiyla STATIK HTML'e
+ * mobil surum basiliyor. Bu bilincli: arama motorlari mobil oncelikli
+ * tarama yapiyor ve sinematik surumun icerigi zaten ilk boyamada gorunmez
+ * (katmanlar opacity 0 ile basiliyor, gorunurlugu scroll belirliyor) -
+ * yani masaustunde kaybedilen bir sey yok.
+ *
+ * Iki surum ayni metinleri kullaniyor; saglayicilar bu yuzden disarida.
+ */
 export function LandingClient({
   services,
   cities,
@@ -35,10 +53,22 @@ export function LandingClient({
      paneli yariya kadar calisan bir ozellik haline getirirdi. */
   landing: LandingContent;
 }) {
+  const cinematic = useMediaQuery(CINEMATIC_QUERY);
+
   return (
     <LandingContentProvider content={landing}>
-    <ServiceCatalogProvider services={services}>
-    <CityCatalogProvider cities={cities}>
+      <ServiceCatalogProvider services={services}>
+        <CityCatalogProvider cities={cities}>
+          {cinematic ? <CinematicLanding /> : <MobileHome />}
+        </CityCatalogProvider>
+      </ServiceCatalogProvider>
+    </LandingContentProvider>
+  );
+}
+
+function CinematicLanding() {
+  return (
+    <>
       <SceneRoot />
 
       {/* Anlati katmanlari: hepsi ust uste sabit, gorunurlugu scroll belirliyor.
@@ -63,8 +93,6 @@ export function LandingClient({
           geziliyor ama hareket surekli kaliyor - sahneler arasi ani atlama
           denendiginde inisin etkileyiciligi kayboluyordu. */}
       <div style={{ height: `${SCROLL_LENGTH_VH}svh` }} aria-hidden="true" />
-    </CityCatalogProvider>
-    </ServiceCatalogProvider>
-    </LandingContentProvider>
+    </>
   );
 }

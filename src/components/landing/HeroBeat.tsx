@@ -1,10 +1,9 @@
 "use client";
 
-import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LogoStacked } from "@/components/brand/Logo";
-import { featuredPartners, PARTNER_SLOT_COUNT } from "@/data/partners";
+import { PartnerStrip } from "./PartnerStrip";
 import { BeatLayer } from "./BeatLayer";
 import { BEATS } from "@/lib/timeline";
 import { useLandingContent } from "./LandingContent";
@@ -22,10 +21,6 @@ import type { LandingStep } from "@/data/landing";
  * ayni merkez ekseninde duruyor. Surec bilgisi ise navbarin altinda,
  * sayfanin alt bandinda kaliyor - okunacak, bakilacak degil.
  */
-
-/* Serit veriden besleniyor (bkz. data/partners.ts): hangi kurumun burada
-   gosterilecegi admin panelden secilecek. */
-const emptySlots = Math.max(0, PARTNER_SLOT_COUNT - featuredPartners.length);
 
 /* Adimlarin metni ve sembolu artik panelden geliyor (Duzenle > Surec
    adimlari). Onceki sabit dizi src/data/landing.ts icinde YEDEK olarak
@@ -54,7 +49,7 @@ export function HeroBeat() {
               buyutmek yuksekligi de buyutuyor ve navbar 60svh'de duruyor. */}
           <LogoStacked className="w-[min(47.5rem,88vw,62svh)]" />
 
-          <PartnerStrip />
+          <PartnerStrip className="mt-4 max-w-4xl" />
         </div>
 
         {/* Navbar 60svh'de; bu blok onun altindaki alt bant.
@@ -180,126 +175,5 @@ function PartnerNote({ note, linkLabel }: { note: string; linkLabel: string }) {
         {linkLabel} <span aria-hidden="true">→</span>
       </Link>
     </p>
-  );
-}
-
-/**
- * Referans seridi - kesintisiz yatay akis.
- *
- * Serit ICERIGI IKI KEZ basiliyor: animasyon -%50'ye ulastiginda ikinci
- * kopya tam olarak birincinin basladigi noktada oluyor, dolayisiyla
- * dongude gorunur bir sicrama olmuyor. Ikinci kopya erisilebilirlik
- * agacindan cikarildi ve baglantilari duz metne cevrildi - ayni logo
- * ekran okuyucuda iki kez okunmasin, sekmeyle iki kez gezilmesin.
- *
- * Imlec uzerine gelince duruyor, klavyeyle bir baglantiya
- * odaklanildiginda da: akan bir seride sekmeyle girip hedefi kaybetmek
- * kotu bir deneyim.
- *
- * `data-interactive` sart: anlati katmanlari `pointer-events: none` ile
- * duruyor (bkz. globals.css .beat-layer) ve yalnizca baglanti/dugme
- * isaretciyi yakaliyor. Bu isaret olmadan serit KUTUSU hover almiyor,
- * dolayisiyla durdurma kurali hic tetiklenmiyordu.
- *
- * Kenarlardaki maske, logolarin serit sinirinda aniden kesilmesi yerine
- * yumusakca silinmesini sagliyor.
- */
-/* Maske satir ici stille veriliyor: Tailwind sinif adlarini kaynakta
-   METIN olarak arıyor, sablon icine gomulen bir deger derlemeye
-   girmiyor ve kural hic uretilmiyordu. */
-const EDGE_MASK = "linear-gradient(to right, transparent, #000 7%, #000 93%, transparent)";
-
-function PartnerStrip() {
-  const slots: ({ kind: "logo"; partner: (typeof featuredPartners)[number] } | { kind: "slot"; index: number })[] = [
-    ...featuredPartners.map((partner) => ({ kind: "logo" as const, partner })),
-    ...Array.from({ length: emptySlots }, (_, index) => ({ kind: "slot" as const, index })),
-  ];
-
-  return (
-    <div
-      data-interactive
-      className="marquee mt-4 w-full max-w-4xl overflow-hidden"
-      style={{ maskImage: EDGE_MASK, WebkitMaskImage: EDGE_MASK }}
-    >
-      <ul
-        className="marquee-track flex w-max gap-2"
-      >
-        {[0, 1].map((copy) => (
-          <Fragment key={copy}>
-            {slots.map((slot, i) => (
-              <li key={`${copy}-${i}`} className="w-36 shrink-0" aria-hidden={copy === 1 ? true : undefined}>
-                {slot.kind === "logo" ? (
-                  <PartnerLogo partner={slot.partner} live={copy === 0} />
-                ) : (
-                  <EmptySlot index={slot.index} live={copy === 0} />
-                )}
-              </li>
-            ))}
-          </Fragment>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-const SLOT_BOX =
-  "flex h-12 items-center justify-center rounded-lg border bg-black/65 px-3 backdrop-blur-md";
-
-/**
- * IKI KOPYA DA BAGLANTI.
- *
- * Onceki halinde ikinci kopya duz `<span>` idi. Serit surekli aktigi
- * icin ekranda gordugun logo yarı yarıya ikinci kopya oluyordu ve
- * tıklama hiçbir şey yapmıyordu - "markalar tiklanmiyor" sikayetinin
- * sebebi buydu. Simdi ikisi de `<Link>`; ikinci kopya erisilebilirlik
- * agacindan zaten cikarilmis (li uzerinde aria-hidden), ustune
- * `tabIndex={-1}` ile sekme sirasindan da cikariliyor - gizli bir ogeye
- * klavyeyle odaklanmak erisilebilirlik hatasi olurdu.
- */
-function PartnerLogo({
-  partner,
-  live,
-}: {
-  partner: (typeof featuredPartners)[number];
-  live: boolean;
-}) {
-  return (
-    <Link
-      href={`/referanslar#${partner.id}`}
-      data-lidar-target
-      tabIndex={live ? undefined : -1}
-      aria-label={live ? `${partner.name} — ${partner.role}` : undefined}
-      className={`${SLOT_BOX} border-ash/60 transition-colors hover:border-brand/50 hover:bg-black/85
-                  outline-none focus-visible:ring-2 focus-visible:ring-brand`}
-    >
-      <Image
-        src={partner.logo.src}
-        alt={live ? partner.name : ""}
-        width={partner.logo.width}
-        height={partner.logo.height}
-        className="max-h-6 w-auto object-contain"
-      />
-    </Link>
-  );
-}
-
-/* YER TUTUCU: musteri logolari geldikce dolacak.
-   Bunlar da referans sayfasina gidiyor - serit tek bir tiklanabilir
-   birim gibi davraniyor; ziyaretci dolu mu bos mu kutuya denk geldigini
-   hesaplamak zorunda kalmiyor. */
-function EmptySlot({ index, live }: { index: number; live: boolean }) {
-  return (
-    <Link
-      href="/referanslar"
-      data-lidar-target
-      tabIndex={live ? undefined : -1}
-      aria-label={live ? "Referanslar" : undefined}
-      className={`${SLOT_BOX} border-ash/40 bg-black/45 transition-colors hover:border-brand/40 hover:bg-black/70
-                  outline-none focus-visible:ring-2 focus-visible:ring-brand`}
-    >
-      <span className="telemetry text-[0.625rem] text-steel">
-        REF·{String(featuredPartners.length + index + 1).padStart(2, "0")}
-      </span>
-    </Link>
   );
 }
