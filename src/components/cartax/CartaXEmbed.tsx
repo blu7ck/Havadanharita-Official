@@ -64,7 +64,14 @@ export function CartaXEmbed({ share, title, height = 560, className }: Props) {
       </div>
       <figcaption className="flex items-center justify-between gap-3 px-4 py-2 font-mono text-[0.625rem] tracking-[0.1em] text-steel">
         <span>3B / harita verisi</span>
-        <a href={CARTAX_ORIGIN} target="_blank" rel="noopener" className="text-brand hover:underline">
+        {/* Baglanti CartaX'in kendi renginde: marka sarisi bu sitenin
+            vurgusu, buradaki satir ise baska bir urunun imzasi. */}
+        <a
+          href={CARTAX_ORIGIN}
+          target="_blank"
+          rel="noopener"
+          className="text-cartax transition-colors hover:text-cartax-bright hover:underline"
+        >
           CartaX ile görüntüleyin
         </a>
       </figcaption>

@@ -29,6 +29,15 @@
   --color-brand-dark: #6b5500;
   --color-brand-ink: #241c00;
 
+  /* --- CartaX ---
+     Is ortagi urununun kendi rengi: imzadaki "X"in tonu. Logonun
+     pikselleri orneklenerek alindi, en parlak doygun deger bu.
+     YALNIZCA CartaX'e ait ogelerde kullaniliyor (gomulu goruntuleyicinin
+     alt satiri gibi); sitenin tek vurgu rengi marka sarisi olmaya devam
+     ediyor - bu ton bir ikinci vurgu degil, baska bir markanin kimligi. */
+  --color-cartax: #02ac98;
+  --color-cartax-bright: #16d2ba;
+
   /* --- sahne atmosferi ---
      Dunya kendi dogal renginde: atmosfer kenari soguk mavi, govde notr
      koyu. Sari yalnizca marka vurgusu olarak kaliyor (harita vektorleri,
