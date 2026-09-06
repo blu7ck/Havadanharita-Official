@@ -60,6 +60,7 @@ zarar vermez.
 | 3 | `supabase/migrations/20260905_cartax_gomme.sql` | `projects.cartax_share` kolonu |
 | 4 | `supabase/migrations/20260905_proje_sayfalari.sql` | `projects.slug/summary/description` + mevcut kayıtlara adres üretimi |
 | 5 | `supabase/migrations/20260906_acilis_icerigi.sql` | `landing_content` tablosu (açılış sayfası metinleri) + `services.show_in_legend` kolonu |
+| 6 | `supabase/migrations/20260906_talepler.sql` | `talepler` tablosu (iletişim formu) |
 
 ### Yönetici hesabı
 
@@ -87,6 +88,7 @@ Hesap Auth'ta kalır ama panele giremez.
 | **Hizmetler** | Hizmet metinleri, medya, sıra, yayın durumu |
 | **Sahalar** | Haritadaki şehirler ve altındaki iş kayıtları |
 | **Düzenle** | Açılış sayfasının metinleri: karşılama, süreç adımları, CartaX cümlesi, harita başlıkları, lejant ve hakkımızda — ayrıca lejantta hangi yöntemin görüneceği ve sırası |
+| **Talepler** | İletişim formundan gelen teklif talepleri; okundu işaretleme ve silme |
 
 ### Panelde ne varsa sitede o var
 
@@ -117,6 +119,28 @@ Veritabanı boşken panelde birer düğme çıkıyor:
   gerçek iş geçmişi değil)
 
 Aynı adrese sahip kayda dokunmaz, yani ikinci kez basmak güvenlidir.
+
+### Teklif formu
+
+`/iletisim` formundan gelen talep ÖNCE Supabase’e (`talepler`) yazılıyor,
+sonra bildirim maili gidiyor. Sıra bilinçli: mail sağlayıcısı cevap vermezse ya da
+anahtar süresi dolarsa talep yine de kayıtlı ve panelde görünüyor.
+
+Bildirim için üç değişken gerekiyor — üçü birden tanımlı değilse adım atlanıyor,
+kayıt yine de yapılıyor:
+
+```
+RESEND_API_KEY=
+TALEP_GONDEREN=   # Resend’de DOĞRULANMIŞ alan adında olmak zorunda
+TALEP_ALICI=
+```
+
+> Resend’de alan adı eklerken **alt alan adı** kullanıldı (`send.havadanharita.com`).
+> Sebebi: bir alan adında tek bir SPF kaydı olabilir ve kökte İHS’in kaydı
+> duruyor; köke ikinci bir SPF eklemek mevcut maili bozardı.
+
+Forma **bal küpü** alanı kondu (ekranda ve sekme sırasında yok). Dolu gelen
+gönderim sessizce yutuluyor.
 
 ---
 

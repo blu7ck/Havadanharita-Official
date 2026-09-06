@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/hizmetler", label: "Hizmetler", exact: false },
   { href: "/admin/sahalar", label: "Sahalar", exact: false },
   { href: "/admin/duzenle", label: "Düzenle", exact: false },
+  { href: "/admin/talepler", label: "Talepler", exact: false },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
