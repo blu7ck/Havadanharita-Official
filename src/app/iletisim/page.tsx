@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "İletişim",
   description:
     "Havadan haritalama, LiDAR tarama ve 3B modelleme talepleriniz için bize ulaşın. İzmir merkez, Çanakkale şube; Türkiye geneli saha operasyonu.",
+  alternates: { canonical: "/iletisim" },
 };
 
 export default function ContactPage() {

@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Referanslar",
   description:
     "Havadan Harita'nın birlikte çalıştığı kurumlar ve iş ortakları.",
+  alternates: { canonical: "/referanslar" },
 };
 
 /** Serit ile ayni kaynak: acilistaki logolar buradaki bolumlere baglaniyor. */
