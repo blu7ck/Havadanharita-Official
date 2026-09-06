@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { sayfaMeta } from "@/lib/site";
 import Link from "next/link";
 import Image from "next/image";
 import { PageShell } from "@/components/layout/PageShell";
 import { partners } from "@/data/partners";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sayfaMeta({
   title: "Referanslar",
   description:
     "Havadan Harita'nın birlikte çalıştığı kurumlar ve iş ortakları.",
-  alternates: { canonical: "/referanslar" },
-};
+  path: "/referanslar",
+});
 
 /** Serit ile ayni kaynak: acilistaki logolar buradaki bolumlere baglaniyor. */
 const EMPTY_SLOTS = Math.max(0, 6 - partners.length);

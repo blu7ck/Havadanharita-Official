@@ -5,7 +5,7 @@ import { LidarCursor } from "@/components/cursor/LidarCursor";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { Analytics } from "@/components/analytics/Analytics";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, MARKA_KARTI } from "@/lib/site";
 
 /* Arayuzun tamami tek ailede: navbar tasariminda kullanilan neo-grotesk.
    Duz R bacagi, egik kesik t ve genis apertürler Roboto'yu isaret ediyor. */
@@ -53,8 +53,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "tr_TR",
     siteName: "Havadan Harita",
-    title: "Havadan Harita",
-    description: "Profesyonel Haritalama ve Yazılım Hizmetleri",
+    ...MARKA_KARTI,
   },
   /* Kart tipi acikca "buyuk gorsel": varsayilan `summary` kucuk bir
      kare kirpiyor ve 1200x630'luk paylasim gorselinin ortasindan bir
@@ -63,8 +62,7 @@ export const metadata: Metadata = {
      olarak basiyor (bkz. scripts/marka-gorselleri.mjs). */
   twitter: {
     card: "summary_large_image",
-    title: "Havadan Harita",
-    description: "Profesyonel Haritalama ve Yazılım Hizmetleri",
+    ...MARKA_KARTI,
   },
   robots: { index: true, follow: true },
 };

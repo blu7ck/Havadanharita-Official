@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { sayfaMeta } from "@/lib/site";
 import { PageShell } from "@/components/layout/PageShell";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { company, offices } from "@/data/company";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sayfaMeta({
   title: "İletişim",
   description:
     "Havadan haritalama, LiDAR tarama ve 3B modelleme talepleriniz için bize ulaşın. İzmir ve Çanakkale ofisleri, Türkiye geneli saha operasyonu.",
-  alternates: { canonical: "/iletisim" },
-};
+  path: "/iletisim",
+});
 
 export default function ContactPage() {
   return (

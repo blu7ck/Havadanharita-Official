@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL, MARKA_KARTI } from "@/lib/site";
 import { LandingClient } from "@/components/landing/LandingClient";
 import { getServices } from "@/lib/content/services";
 import { getCities } from "@/lib/content/cities";
@@ -10,6 +11,10 @@ import { getLandingContent } from "@/lib/content/landing";
    sayfayi isaret ederdi. */
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  /* Kart metni MARKA_KARTI'ndan: `openGraph` blogu yazildigi anda kok
+     layout'taki baslik dusuyor, dolayisiyla burada tekrar verilmesi
+     sart (bkz. lib/site.ts). */
+  openGraph: { ...MARKA_KARTI, url: SITE_URL },
 };
 
 export default async function Home() {

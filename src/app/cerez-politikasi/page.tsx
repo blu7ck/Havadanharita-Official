@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { sayfaMeta } from "@/lib/site";
 import { PageShell } from "@/components/layout/PageShell";
 import { company } from "@/data/company";
 import { ConsentReset } from "./ConsentReset";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sayfaMeta({
   title: "Çerez Politikası",
   description:
     "Havadan Harita web sitesinde hangi çerezlerin kullanıldığı, ne amaçla kullanıldığı ve tercihinizi nasıl değiştirebileceğiniz.",
-  alternates: { canonical: "/cerez-politikasi" },
-};
+  path: "/cerez-politikasi",
+});
 
 /**
  * Cerez politikasi.

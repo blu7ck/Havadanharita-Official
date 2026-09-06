@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { sayfaMeta } from "@/lib/site";
 import { PageShell } from "@/components/layout/PageShell";
 import { getServices } from "@/lib/content/services";
 import { getProjects, projectFilters } from "@/lib/content/projects";
 import { ProjectExplorer } from "./ProjectExplorer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sayfaMeta({
   title: "Örnek Projeler",
   description:
     "Türkiye genelinde tamamlanan havadan haritalama, LiDAR tarama, batimetri ve 3B modelleme işlerinden örnekler. Bir bölümü tarayıcıdan doğrudan incelenebiliyor.",
-  alternates: { canonical: "/projeler" },
-};
+  path: "/projeler",
+});
 
 /**
  * Proje listesi.

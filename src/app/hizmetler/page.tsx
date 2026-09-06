@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { sayfaMeta } from "@/lib/site";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { ServiceFrame } from "@/components/services/ServiceFrame";
 import type { Service } from "@/data/service-types";
 import { getServices } from "@/lib/content/services";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sayfaMeta({
   title: "Hizmetlerimiz",
   description:
     "Hava LiDAR, yersel lazer tarama, drone ile haritalama, fotogrametri, halihazır harita üretimi, dijital ikiz ve BIM, batimetri, CBS veri üretimi ve coğrafi analizler.",
-  alternates: { canonical: "/hizmetler" },
-};
+  path: "/hizmetler",
+});
 
 /**
  * Hizmet sunumu.
