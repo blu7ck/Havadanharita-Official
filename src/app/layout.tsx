@@ -43,13 +43,18 @@ export const metadata: Metadata = {
     "3B modelleme",
     "insansız hava aracı",
   ],
+  /* PAYLASIM KARTI metinleri arama sonucununkinden AYRI.
+     Yukaridaki `title` ve `description` arama motoru icin yazildi -
+     anahtar kelime tasiyorlar ve uzunlar. WhatsApp veya LinkedIn'de
+     paylasilan bir baglantida ise gorseli zaten marka dolduruyor;
+     yanina anahtar kelime dizmek kart metnini gurultuye ceviriyordu.
+     Burada marka adi ve tek cumlelik tanim duruyor. */
   openGraph: {
     type: "website",
     locale: "tr_TR",
     siteName: "Havadan Harita",
-    title: "Havadan Harita | Drone ile Haritalama, Fotogrametri ve LiDAR",
-    description:
-      "İnsansız hava araçlarıyla yüksek hassasiyetli haritalama ve 3B modelleme hizmetleri.",
+    title: "Havadan Harita",
+    description: "Profesyonel Haritalama ve Yazılım Hizmetleri",
   },
   /* Kart tipi acikca "buyuk gorsel": varsayilan `summary` kucuk bir
      kare kirpiyor ve 1200x630'luk paylasim gorselinin ortasindan bir
@@ -58,9 +63,8 @@ export const metadata: Metadata = {
      olarak basiyor (bkz. scripts/marka-gorselleri.mjs). */
   twitter: {
     card: "summary_large_image",
-    title: "Havadan Harita | Drone ile Haritalama, Fotogrametri ve LiDAR",
-    description:
-      "İnsansız hava araçlarıyla yüksek hassasiyetli haritalama ve 3B modelleme hizmetleri.",
+    title: "Havadan Harita",
+    description: "Profesyonel Haritalama ve Yazılım Hizmetleri",
   },
   robots: { index: true, follow: true },
 };
