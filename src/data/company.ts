@@ -25,6 +25,7 @@ export const company = {
   legalName: "Havadan Harita Mühendislik ve Yazılım Hizmetleri",
   phone: { display: "+90 506 955 86 86", href: "tel:+905069558686" },
   email: "info@havadanharita.com",
+  linkedin: "https://www.linkedin.com/in/havadanharita",
 } as const;
 
 export const offices: Office[] = [
