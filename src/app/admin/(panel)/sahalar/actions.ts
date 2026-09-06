@@ -25,6 +25,7 @@ function revalidateCityContent() {
   revalidatePath("/projeler/[slug]", "page");
   revalidatePath("/hizmetler/[slug]", "page");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

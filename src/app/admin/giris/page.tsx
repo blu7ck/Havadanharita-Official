@@ -78,7 +78,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-svh place-items-center px-6 py-16">
       <div className="w-full max-w-sm">
-        <LogoLockup markClass="h-8 w-auto" />
+        <LogoLockup markClass="h-12 w-auto" />
         <div className="mt-8 rounded-2xl border border-ash/70 bg-carbon/70 p-6">{children}</div>
       </div>
     </div>

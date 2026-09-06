@@ -9,8 +9,12 @@ import { createPublicClient } from "@/lib/supabase/public";
  *
  * `services` ile ayni desen (bkz. content/services.ts): sorgu etiketli
  * onbellekte, sayfalar statik kaliyor, panelden kaydedilince etiket
- * tazeleniyor. Supabase yoksa veya sorgu duserse src/data/cities.ts
- * yedegine iniyor.
+ * tazeleniyor.
+ *
+ * Yedek (src/data/cities.ts) yalnizca Supabase HIC TANIMLI DEGILSE
+ * kullaniliyor - yani ortam degiskeni olmayan bir gelistirme kurulumunda.
+ * Bos tablo da sorgu hatasi da yedege dusurmuyor: birincisi "saha yok"
+ * demek, ikincisinde uydurma referans yayinlamaktansa bos kalmak dogru.
  */
 
 export const CITIES_TAG = "cities";
@@ -105,19 +109,28 @@ async function fetchCities(): Promise<City[]> {
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
 
+  /* BOS SONUC ariza degil, gecerli bir cevaptir - "kayitli saha yok" -
+     ve oldugu gibi donuyor.
+
+     Onceki hali bos tabloyu yedege dusuruyordu ve sonucu suydu: panelden
+     butun sahalar silindiginde site src/data/cities.ts icindeki YER
+     TUTUCU kayitlari gostermeye devam ediyordu. Yonetici siliyor, sitede
+     hicbir sey degismiyordu. Daha kotu bir hali de var: anon okuma
+     yalnizca yayindakileri gordugu icin "hepsini yayindan kaldir" da
+     sifir satir demek - o durumda site uydurma proje kayitlarini yayina
+     almis olurdu.
+
+     HATA durumunda da yedege DUSULMUYOR, bos liste doniyor. Sebep ayni:
+     bu dosyadaki kayitlar gercek is gecmisi degil. Supabase'in gecici
+     bir kesintisinde ziyaretciye uydurma referans gostermektense proje
+     bolumunun bos kalmasi dogru olan. (Hizmetlerde durum farkli, orada
+     yedek gercek katalog - bkz. content/services.ts.) */
   if (error) {
-    console.error("[icerik] sahalar okunamadi, yerel veriye dusuldu:", error.message);
-    return seedCities;
-  }
-  if (!data || data.length === 0) {
-    console.warn(
-      "[icerik] cities tablosu bos, yerel veriye dusuldu. " +
-        "Panelde Sahalar > Mevcut icerigi aktar calistirilmali."
-    );
-    return seedCities;
+    console.error("[icerik] sahalar okunamadi, bos liste donuluyor:", error.message);
+    return [];
   }
 
-  return (data as unknown as CityRow[]).map(rowToCity);
+  return ((data ?? []) as unknown as CityRow[]).map(rowToCity);
 }
 
 /*

@@ -28,7 +28,7 @@ export const partners: Partner[] = [
   {
     id: "fixurelabs",
     name: "Fixurelabs",
-    logo: { src: "/brand/fixurelabs-signature.png", width: 2544, height: 658 },
+    logo: { src: "/brand/fixurelabs-logo-signature.png", width: 2544, height: 658 },
     website: "https://fixurelabs.dev",
     role: "Yazılım iş ortağı — coğrafi veri görüntüleme platformu CartaX'in geliştiricisi",
     featured: true,

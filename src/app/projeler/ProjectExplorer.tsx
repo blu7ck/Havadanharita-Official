@@ -19,22 +19,23 @@ import type { Service } from "@/data/service-types";
  * uretilen HTML'de tek bir proje karti kalmiyor. Tarayici botu bos bir
  * sayfa goruyor, detay sayfalarina ic baglanti kalmiyor. Bunun yerine
  * filtre baslangicta bos: sunucu tum kartlari basiyor, adresteki filtre
- * (?sehir=, ?yontem=, ?yil=) baglandiktan sonra uygulaniyor.
+ * (?sehir=, ?yontem=) baglandiktan sonra uygulaniyor.
+ *
+ * YIL filtresi yok: ziyaretci "2023'te ne yapmislar" diye aramiyor,
+ * "benim isime benzer is var mi" diye ariyor. Yil kartin uzerinde bilgi
+ * olarak duruyor, filtre olarak yalnizca gurultuydu.
  */
 export function ProjectExplorer({
   projects,
   services,
   cities,
-  years,
 }: {
   projects: ProjectWithCity[];
   services: Service[];
   cities: { slug: string; name: string }[];
-  years: number[];
 }) {
   const [method, setMethod] = useState("");
   const [city, setCity] = useState("");
-  const [year, setYear] = useState("");
 
   /* Adresteki filtre baglandiktan sonra uygulaniyor - sunucu render'i
      filtresiz kalsin ki tum kartlar HTML'e girsin. */
@@ -42,21 +43,17 @@ export function ProjectExplorer({
     const params = new URLSearchParams(window.location.search);
     setMethod(params.get("yontem") ?? "");
     setCity(params.get("sehir") ?? "");
-    setYear(params.get("yil") ?? "");
   }, []);
 
   const visible = useMemo(
     () =>
       projects.filter(
-        (p) =>
-          (!method || p.serviceSlug === method) &&
-          (!city || p.city.slug === city) &&
-          (!year || String(p.year) === year)
+        (p) => (!method || p.serviceSlug === method) && (!city || p.city.slug === city)
       ),
-    [projects, method, city, year]
+    [projects, method, city]
   );
 
-  const hasFilter = Boolean(method || city || year);
+  const hasFilter = Boolean(method || city);
 
   return (
     <>
@@ -77,14 +74,6 @@ export function ProjectExplorer({
           ))}
         </Select>
 
-        <Select label="Yıl" value={year} onChange={setYear} allLabel="Tüm yıllar">
-          {years.map((y) => (
-            <option key={y} value={String(y)}>
-              {y}
-            </option>
-          ))}
-        </Select>
-
         <span className="ml-auto text-[0.8125rem] text-smoke">
           {visible.length} iş
           {hasFilter && (
@@ -93,7 +82,6 @@ export function ProjectExplorer({
               onClick={() => {
                 setMethod("");
                 setCity("");
-                setYear("");
               }}
               className="ml-3 text-brand transition-colors hover:text-brand-bright
                          outline-none focus-visible:ring-2 focus-visible:ring-brand"

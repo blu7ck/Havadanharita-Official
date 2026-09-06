@@ -62,7 +62,7 @@ export function Navbar({ variant = "solid" }: Props) {
             href="/"
             className="ml-1 mr-2 flex items-center rounded-full px-1.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <LogoLockup markClass="h-6 w-auto" />
+            <LogoLockup markClass="h-12 w-auto" priority />
           </Link>
         </div>
 
@@ -100,9 +100,14 @@ export function Navbar({ variant = "solid" }: Props) {
           </span>
         </button>
 
+        {/* data-lidar-perch: takipci drone bu dugmenin uzerine geldiginde
+            huzmeyi sondurup uzerine KONUYOR (bkz. LidarCursor). Tarama
+            hareketi dikkati dagitiyordu; asil eylem dugmesinde sahnenin
+            durmasi cagriyi one cikariyor. */}
         <Link
           href="/iletisim"
           data-lidar-target
+          data-lidar-perch
           className="ml-2 self-stretch bg-brand px-7 text-[0.6875rem] font-bold uppercase leading-[3.25rem]
                      tracking-[0.18em] text-void transition-colors duration-300 hover:bg-brand-bright
                      outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-inset"

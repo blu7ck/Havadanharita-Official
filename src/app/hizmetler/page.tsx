@@ -43,13 +43,20 @@ export default async function ServicesPage() {
       }
       lead="Alanın büyüklüğü, bitki örtüsü ve istenen doğruluk hangi yöntemin kullanılacağını belirler. Aşağıda her yöntemin ne işe yaradığı, nerede kullanıldığı ve neyi teslim ettiği ayrı ayrı duruyor."
     >
-      <ServiceIndex services={services} />
+      {/* Katalog bosken (hepsi silinmis ya da yayindan kaldirilmis) seritle
+          bolumler hic basilmiyor; bos bir gezinme seridi ve arkasindaki
+          bosluk sayfayi bozuk gosteriyordu. */}
+      {services.length > 0 && (
+        <>
+          <ServiceIndex services={services} />
 
-      <div className="mt-16 flex flex-col gap-20 md:gap-28">
-        {services.map((s, i) => (
-          <ServiceSection key={s.slug} service={s} index={i} />
-        ))}
-      </div>
+          <div className="mt-16 flex flex-col gap-20 md:gap-28">
+            {services.map((s, i) => (
+              <ServiceSection key={s.slug} service={s} index={i} />
+            ))}
+          </div>
+        </>
+      )}
 
       <ClosingCta />
     </PageShell>

@@ -152,12 +152,14 @@
 /* --------------------------------------------------------------------------
    Navbar yerlesme hareketi
    --dock: 0 = acilis sahnesinde logonun altinda, 1 = ust bara yapismis.
+   Dinlenme konumu 57svh: ustteki referans seridine cok yaklasmis, alttaki
+   surec olcegiyle de cakismayacak sekilde bu araliga oturtuldu.
    Deger her karede JS ile yaziliyor; burada sadece nasil yorumlandigi duruyor.
    Konum icin `top` yerine transform kullaniliyor - layout tetiklemez.
    -------------------------------------------------------------------------- */
 .nav-dock {
   top: 1.25rem;
-  transform: translateY(calc((1 - var(--dock, 0)) * (60svh - 1.25rem)));
+  transform: translateY(calc((1 - var(--dock, 0)) * (57svh - 1.25rem)));
   will-change: transform;
 }
 
@@ -168,17 +170,31 @@
   transition: opacity 200ms linear;
 }
 
-/* HUD kaydirma ipucu: seridin icinde asagi akan isik */
-@keyframes hud-drop {
-  0% { transform: translateY(-100%); opacity: 0; }
-  35% { opacity: 1; }
-  100% { transform: translateY(300%); opacity: 0; }
-}
+/* --------------------------------------------------------------------------
+   Referans seridi - kesintisiz yatay akis
 
-/* Referans seridi - kesintisiz yatay akis */
+   Serit icerigi iki kez basiliyor; -%50'de ikinci kopya tam olarak
+   birincinin basladigi yerde oldugu icin dongu gorunmuyor.
+
+   Durdurma kurallari burada, Tailwind'in arbitrary utility'siyle degil:
+   `group-hover:[animation-play-state:paused]` sinifi ogeye yaziliyor ama
+   karsiligi olan CSS uretilmiyordu. Iki satirlik bu kural hem calisiyor
+   hem de niyeti okunur birakiyor.
+   -------------------------------------------------------------------------- */
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee 32s linear infinite;
+}
+
+/* Imlec uzerindeyken ya da klavyeyle bir baglantiya odaklanildiginda durur:
+   akan bir seride sekmeyle girip hedefi kaybetmek kotu bir deneyim. */
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
 }
 
 /* --------------------------------------------------------------------------

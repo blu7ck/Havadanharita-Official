@@ -39,18 +39,16 @@ export async function getProjectBySlug(slug: string): Promise<ProjectWithCity | 
   return all.find((p) => p.slug === slug);
 }
 
-/** Filtre kutularini besleyen secenekler. */
+/** Filtre kutularini besleyen secenekler.
+    Yil bilincli olarak yok: kartta bilgi olarak duruyor ama filtre
+    olarak ziyaretcinin sordugu soruya karsilik gelmiyordu. */
 export function projectFilters(projects: ProjectWithCity[]) {
   const cities = new Map<string, string>();
-  const years = new Set<number>();
-
-  for (const p of projects) {
-    cities.set(p.city.slug, p.city.name);
-    if (p.year !== null) years.add(p.year);
-  }
+  for (const p of projects) cities.set(p.city.slug, p.city.name);
 
   return {
-    cities: [...cities].map(([slug, name]) => ({ slug, name })).sort((a, b) => a.name.localeCompare(b.name, "tr")),
-    years: [...years].sort((a, b) => b - a),
+    cities: [...cities]
+      .map(([slug, name]) => ({ slug, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, "tr")),
   };
 }

@@ -45,9 +45,8 @@ function EmptyState() {
     <div className="mt-8 rounded-2xl border border-ash/70 bg-carbon/60 p-8 text-center">
       <h2 className="font-display text-[1.0625rem] font-semibold text-paper">Henüz hizmet yok</h2>
       <p className="mx-auto mt-2 max-w-lg text-[0.875rem] leading-relaxed text-smoke">
-        Veritabanı boş olduğu sürece site, koddaki içeriği gösteriyor — yani ziyaretçi için
-        değişen bir şey yok. Aşağıdaki düğme mevcut on hizmeti veritabanına taşır; ondan sonra
-        hepsi buradan düzenlenebilir hale gelir.
+        Hizmetler sayfası şu an boş ve haritanın altındaki yöntem lejantı görünmüyor. Aşağıdaki
+        düğme koddaki on hizmeti veritabanına kopyalar; ondan sonra hepsi buradan düzenlenebilir.
       </p>
       <ImportSeed />
     </div>

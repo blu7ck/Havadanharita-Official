@@ -56,6 +56,7 @@ const FOOTER_LINKS = [
   { href: "/projeler", label: "Örnek Projeler" },
   { href: "/referanslar", label: "Referanslar" },
   { href: "/iletisim", label: "İletişim" },
+  { href: "/cerez-politikasi", label: "Çerez Politikası" },
 ];
 
 export function SiteFooter() {
@@ -64,7 +65,7 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link href="/" className="inline-flex outline-none focus-visible:ring-2 focus-visible:ring-brand">
-            <LogoLockup markClass="h-7 w-auto" />
+            <LogoLockup markClass="h-9 w-auto" />
           </Link>
           <p className="mt-4 max-w-xs text-[0.8125rem] leading-relaxed text-smoke">
             İnsansız hava araçlarıyla fotogrametri, LiDAR ve 3B modelleme.

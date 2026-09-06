@@ -37,7 +37,7 @@ export function ImportSeedCities() {
                    disabled:cursor-not-allowed disabled:opacity-60
                    outline-none focus-visible:ring-2 focus-visible:ring-paper"
       >
-        {pending ? "Aktarılıyor…" : "Mevcut içeriği aktar"}
+        {pending ? "Aktarılıyor…" : "Örnek kayıtları aktar"}
       </button>
 
       {result && (

@@ -12,11 +12,13 @@ import { viewport, damp } from "@/lib/viewport-state";
  * bragetleri DOM'da degil canvas'ta cok daha ucuz.
  *
  * Yalnizca gercek imleci olan cihazlarda ve hareket azaltma kapaliyken devreye girer.
- * Yonetim panelinde kapali: orasi bir calisma araci, imleci gizleyen bir
- * efekt form doldururken yardimci degil kostek oluyor.
+ *
+ * YALNIZCA ACILIS SAYFASINDA calisiyor. Ic sayfalar ve yonetim paneli
+ * okunacak ve is yapilacak yerler; sistem imlecini gizleyen bir efekt
+ * orada gosteri degil kostek oluyor - metin secmek, form doldurmak ve
+ * baglantiya nisan almak zorlasiyor. Sinematik dil acilista kaliyor.
  */
 
-const RAY_COUNT = 7;
 const FOLLOW_DISTANCE = 118; // drone imlece bu uzaklikta bir yorunge tutar
 const BRAND = "255, 205, 0";
 
@@ -25,10 +27,10 @@ type Rect = { x: number; y: number; w: number; h: number };
 export function LidarCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pathname = usePathname();
-  const inAdmin = pathname?.startsWith("/admin") ?? false;
+  const onLanding = pathname === "/";
 
   useEffect(() => {
-    if (inAdmin) return;
+    if (!onLanding) return;
 
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -65,17 +67,21 @@ export function LidarCursor() {
       if (el) {
         const r = el.getBoundingClientRect();
         viewport.hoverRect = { x: r.x, y: r.y, w: r.width, h: r.height };
+        viewport.hoverPerch = el.hasAttribute("data-lidar-perch");
       } else {
         viewport.hoverRect = null;
+        viewport.hoverPerch = false;
       }
     };
     const onLeave = () => {
       viewport.pointerActive = false;
       viewport.hoverRect = null;
+      viewport.hoverPerch = false;
     };
     // Sayfa kayarken imlec sabit dursa da altindaki hedef degisir.
     const onScroll = () => {
       viewport.hoverRect = null;
+      viewport.hoverPerch = false;
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -89,6 +95,15 @@ export function LidarCursor() {
     let droneAngle = 0;
     let bank = 0; // donuste kanat yatisi
     let escortAngle = -Math.PI / 2;
+    /* Huzmenin yari genisligi durum olarak tutuluyor. Her karede yeniden
+       hesaplansaydi hedefe girip cikarken bir kareden digerine ziplardi -
+       "patlama" hissi tam olarak buydu. */
+    let scanHalf = 18;
+    /* Konma orani: 0 = ucusta, 1 = hedefin uzerine konmus. Yumusak
+       gecis pervanelerin yavaslamasini ve huzmenin sonmesini birlikte
+       yurutuyor - anahtar gibi acilip kapansa inis degil isinlanma
+       gibi gorunurdu. */
+    let perch = 0;
     let last = performance.now();
     let raf = 0;
 
@@ -109,13 +124,37 @@ export function LidarCursor() {
 
       const px = viewport.pointerX;
       const py = viewport.pointerY;
+      const hover = viewport.hoverRect;
 
       /* Drone imlece yapismaz: cevresinde yavasca donen bir eskort noktasini
-         takip eder. Mesafe korunur, boylece "takip ediyor" hissi kayboluyor. */
-      escortAngle += dt * 0.55;
+         takip eder. Mesafe korunur, boylece "takip ediyor" hissi kayboluyor.
+
+         Bir hedefin uzerine gelindiginde IMLECI BIRAKIYOR ve hedefin
+         cevresinde donuyor; huzme de hedefin uzerinde soldan saga suzuluyor.
+         Onceki davranista huzme aniden butun butonu kaplayacak kadar
+         aciliyordu - tarama degil patlama gibi duruyordu. */
+      const perching = hover !== null && viewport.hoverPerch;
+      perch = damp(perch, perching ? 1 : 0, perching ? 3.4 : 4.6, dt);
+
+      const anchorX = hover ? hover.x + hover.w / 2 : px;
+      const anchorY = hover ? hover.y + hover.h / 2 : py;
+
+      escortAngle += dt * (hover ? 0.8 : 0.55) * (1 - perch);
       const orbit = Math.sin(t * 0.7) * 0.5;
-      const targetX = px + Math.cos(escortAngle + orbit) * FOLLOW_DISTANCE;
-      const targetY = py + Math.sin(escortAngle + orbit) * FOLLOW_DISTANCE * 0.62 - 34;
+      const reach = hover
+        ? Math.max(FOLLOW_DISTANCE * 0.7, hover.w * 0.5 + 40)
+        : FOLLOW_DISTANCE;
+
+      const orbitX = anchorX + Math.cos(escortAngle + orbit) * reach;
+      const orbitY = anchorY + Math.sin(escortAngle + orbit) * reach * 0.62 - 34;
+
+      /* Konma noktasi: hedefin ust kenarinin ortasi, govde yuksekligi
+         kadar yukarida - ayaklar kenara basmis gibi dursun. */
+      const landX = anchorX;
+      const landY = hover ? hover.y - 9 : orbitY;
+
+      const targetX = orbitX + (landX - orbitX) * perch;
+      const targetY = orbitY + (landY - orbitY) * perch;
 
       const prevX = droneX;
       const prevY = droneY;
@@ -135,16 +174,31 @@ export function LidarCursor() {
         bank = damp(bank, 0, 4, dt);
       }
 
-      const hover = viewport.hoverRect;
-      // Bir hedefin uzerindeysek onun ortasini, degilse imleci tariyoruz.
-      const scanX = hover ? hover.x + hover.w / 2 : px;
+      /* Huzme hedefin uzerinde soldan saga gidip geliyor; bos alanda
+         imleci tutuyor. */
+      const sweep = Math.sin(t * 1.15);
+      const scanX = hover ? hover.x + hover.w * (0.5 + 0.4 * sweep) : px;
       const scanY = hover ? hover.y + hover.h / 2 : py;
 
-      drawScan(ctx, droneX, droneY, scanX, scanY, hover, t);
-      if (hover) drawBrackets(ctx, hover, t);
+      /* Nokta gibi dar bir huzme: hedefi kaplamiyor, uzerinde geziyor.
+         Genislik yumusak gecisle degisiyor. */
+      const halfTarget = hover ? Math.max(13, Math.min(hover.h * 0.75, 26)) : 18;
+      scanHalf = damp(scanHalf, halfTarget, 5.5, dt);
+
+      /* Konarken huzme, braketler ve telemetri sonuyor: drone artik
+         taramiyor, dinleniyor. Geriye yalnizca kendisi ve imlec kaliyor. */
+      const flight = 1 - perch;
+      if (flight > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = flight;
+        drawScan(ctx, droneX, droneY, scanX, scanY, scanHalf, !!hover, t);
+        if (hover) drawBrackets(ctx, hover, t);
+        drawTelemetry(ctx, px, py, droneX, droneY, hover);
+        ctx.restore();
+      }
+
       drawReticle(ctx, px, py, !!hover, t);
-      drawDrone(ctx, droneX, droneY, droneAngle, bank, t);
-      drawTelemetry(ctx, px, py, droneX, droneY, hover);
+      drawDrone(ctx, droneX, droneY, droneAngle, bank, t, perch);
 
       raf = requestAnimationFrame(frame);
     };
@@ -159,9 +213,9 @@ export function LidarCursor() {
       window.removeEventListener("scroll", onScroll);
       delete document.body.dataset.lidarCursor;
     };
-  }, [inAdmin]);
+  }, [onLanding]);
 
-  if (inAdmin) return null;
+  if (!onLanding) return null;
 
   return (
     <canvas
@@ -180,36 +234,70 @@ function drawScan(
   droneY: number,
   scanX: number,
   scanY: number,
-  hover: Rect | null,
+  /** Huzmenin hedefteki yari genisligi - cagiran taraf yumusatarak veriyor */
+  baseHalf: number,
+  locked: boolean,
   t: number
 ) {
-  const base = Math.atan2(scanY - droneY, scanX - droneX);
-  const dist = Math.hypot(scanX - droneX, scanY - droneY);
+  const dx = scanX - droneX;
+  const dy = scanY - droneY;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 2) return;
 
-  /* Yelpaze hedefin genisligine gore acilir: genis bir karti tararken
-     isinlar kartin iki ucuna kadar yayilir, bos alanda daralir. */
-  const spread = hover ? Math.min(0.75, Math.atan2(hover.w / 2, dist) * 2.1) : 0.2;
-  const sweep = Math.sin(t * 2.4) * 0.5;
+  const angle = Math.atan2(dy, dx);
+  const nx = -Math.sin(angle); // isina dik birim vektor
+  const ny = Math.cos(angle);
 
-  ctx.lineWidth = 1;
-  for (let i = 0; i < RAY_COUNT; i++) {
-    const k = i / (RAY_COUNT - 1);
-    const a = base + (k - 0.5) * spread + sweep * spread * 0.35;
-    const len = dist / Math.cos((k - 0.5) * spread * 0.55);
-    const ex = droneX + Math.cos(a) * len;
-    const ey = droneY + Math.sin(a) * len;
+  const apexHalf = 3.5;
+  const breathe = 1 + Math.sin(t * 1.6) * 0.05;
 
-    const strength = 0.34 * (hover ? 1 : 0.62) * (0.5 + 0.5 * Math.cos((k - 0.5) * Math.PI));
-    const g = ctx.createLinearGradient(droneX, droneY, ex, ey);
-    g.addColorStop(0, "rgba(" + BRAND + ", 0)");
-    g.addColorStop(0.35, "rgba(" + BRAND + ", " + strength * 0.5 + ")");
-    g.addColorStop(1, "rgba(" + BRAND + ", " + strength + ")");
-    ctx.strokeStyle = g;
+  ctx.save();
+  /* Toplamali harmanlama: ust uste binen katmanlar birbirini soluklastirmak
+     yerine parlatiyor - isik boyle davranir. Onceki hali yedi ayri 1px
+     cizgiydi ve tarayici onlari ayri ayri gosterdiginden "cizilmis" gibi
+     duruyordu; huzme tek bir yumusak hacim olarak okunmali. */
+  ctx.globalCompositeOperation = "lighter";
+
+  /* Ic ice uc koni: genisten dara dogru alfa artiyor. Canvas'ta iki
+     eksenli gradyan yok; kenar yumusakligi bu katmanlamayla kuruluyor. */
+  const layers = [
+    { spread: 1.0, alpha: 0.045 },
+    { spread: 0.6, alpha: 0.065 },
+    { spread: 0.26, alpha: 0.1 },
+  ];
+
+  for (const layer of layers) {
+    const bh = baseHalf * layer.spread * breathe;
+    const ah = apexHalf * layer.spread;
+
+    const grad = ctx.createLinearGradient(droneX, droneY, scanX, scanY);
+    grad.addColorStop(0, `rgba(${BRAND}, 0)`);
+    grad.addColorStop(0.18, `rgba(${BRAND}, ${layer.alpha * 0.45})`);
+    grad.addColorStop(0.85, `rgba(${BRAND}, ${layer.alpha})`);
+    grad.addColorStop(1, `rgba(${BRAND}, ${layer.alpha * 0.7})`);
+
+    ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(droneX, droneY);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
+    ctx.moveTo(droneX + nx * ah, droneY + ny * ah);
+    ctx.lineTo(scanX + nx * bh, scanY + ny * bh);
+    ctx.lineTo(scanX - nx * bh, scanY - ny * bh);
+    ctx.lineTo(droneX - nx * ah, droneY - ny * ah);
+    ctx.closePath();
+    ctx.fill();
   }
+
+  /* Isigin dustugu yerdeki havuz - huzmeyi yuzeye baglayan sey bu. */
+  const poolR = baseHalf * 1.25;
+  const pool = ctx.createRadialGradient(scanX, scanY, 0, scanX, scanY, poolR);
+  pool.addColorStop(0, `rgba(${BRAND}, ${locked ? 0.2 : 0.1})`);
+  pool.addColorStop(0.45, `rgba(${BRAND}, ${locked ? 0.08 : 0.04})`);
+  pool.addColorStop(1, `rgba(${BRAND}, 0)`);
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.ellipse(scanX, scanY, poolR, poolR * 0.55, angle, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
 }
 
 /** Hedefin dort kosesinde olcum brageti - "bu nesne tarandi" isareti. */
@@ -267,7 +355,9 @@ function drawDrone(
   y: number,
   angle: number,
   bank: number,
-  t: number
+  t: number,
+  /** 0 = ucusta, 1 = konmus */
+  perch = 0
 ) {
   const ARM = 11; // govde merkezinden pervane gobegine
   const arms: [number, number][] = [
@@ -278,7 +368,7 @@ function drawDrone(
   ];
 
   ctx.save();
-  ctx.translate(x, y + Math.sin(t * 2.1) * 1.3); // hafif yalpalama
+  ctx.translate(x, y + Math.sin(t * 2.1) * 1.3 * (1 - perch)); // konunca yalpalama duruyor
   ctx.rotate(angle);
   ctx.scale(1 - Math.abs(bank) * 0.22, 1); // yatista govde kisalir
 
@@ -306,7 +396,8 @@ function drawDrone(
   // Pervaneler: komsu rotorlar ters yonde doner
   arms.forEach(([ax, ay], i) => {
     const dir = i % 2 === 0 ? 1 : -1;
-    const spin = t * 26 * dir + i * 0.8;
+    /* Pervane konarken yavasliyor ama tam durmuyor - rolanti hissi. */
+    const spin = t * (26 - 23 * perch) * dir + i * 0.8;
 
     ctx.strokeStyle = "rgba(" + BRAND + ", 0.30)";
     ctx.lineWidth = 0.8;
@@ -329,17 +420,6 @@ function drawDrone(
     ctx.arc(ax, ay, 1.5, 0, Math.PI * 2);
     ctx.fill();
   });
-
-  // Seyir isiklari: onde soguk beyaz, arkada nabiz atan sari
-  const blink = 0.45 + 0.55 * Math.abs(Math.sin(t * 3));
-  ctx.fillStyle = "rgba(223, 230, 236, 0.95)";
-  ctx.beginPath();
-  ctx.arc(0, -ARM - 3, 1.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(" + BRAND + ", " + blink + ")";
-  ctx.beginPath();
-  ctx.arc(0, ARM + 3, 1.4, 0, Math.PI * 2);
-  ctx.fill();
 
   ctx.restore();
 }

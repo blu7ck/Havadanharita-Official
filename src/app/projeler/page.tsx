@@ -24,30 +24,43 @@ export const metadata: Metadata = {
  */
 export default async function ProjectsPage() {
   const [services, projects] = await Promise.all([getServices(), getProjects()]);
-  const { cities, years } = projectFilters(projects);
+  const { cities } = projectFilters(projects);
 
   const withViewer = projects.filter((p) => p.cartaxShare).length;
+
+  /* Panelde hic saha yoksa sayfa "0 sehirde 0 saha calismasi" demek
+     yerine durumu duz bir cumleyle soyluyor; filtre kutulari da
+     basilmiyor, secenegi olmayan uc filtre bozuk gorunuyor. */
+  const empty = projects.length === 0;
 
   return (
     <PageShell
       wide
       eyebrow="Örnek Projeler"
       title={
-        <>
-          {cities.length} şehirde{" "}
-          <span className="text-brand">{projects.length} saha çalışması.</span>
-        </>
+        empty ? (
+          <>
+            Saha çalışmalarımız <span className="text-brand">yakında burada.</span>
+          </>
+        ) : (
+          <>
+            {cities.length} şehirde{" "}
+            <span className="text-brand">{projects.length} saha çalışması.</span>
+          </>
+        )
       }
       lead={
-        withViewer > 0
-          ? `Aşağıdaki liste yürütülen işlerden bir kesittir. ${withViewer} tanesinin verisi tarayıcıdan doğrudan incelenebiliyor — indirme ya da yazılım kurulumu gerekmiyor.`
-          : "Aşağıdaki liste yürütülen işlerden bir kesittir. Sektörünüze yakın bir referans arıyorsanız iletişime geçin, benzer ölçekteki çalışmaların detaylarını paylaşalım."
+        empty
+          ? "Tamamlanan işler yayına alındıkça bu listede yer alacak. Sektörünüze yakın bir referans arıyorsanız iletişime geçin, benzer ölçekteki çalışmaların detaylarını paylaşalım."
+          : withViewer > 0
+            ? `Aşağıdaki liste yürütülen işlerden bir kesittir. ${withViewer} tanesinin verisi tarayıcıdan doğrudan incelenebiliyor — indirme ya da yazılım kurulumu gerekmiyor.`
+            : "Aşağıdaki liste yürütülen işlerden bir kesittir. Sektörünüze yakın bir referans arıyorsanız iletişime geçin, benzer ölçekteki çalışmaların detaylarını paylaşalım."
       }
     >
       {/* Suspense YOK: filtre bileseni adres cubugunu baglandiktan sonra
           okuyor, dolayisiyla sunucu render'i tum kartlari uretiyor ve
           hepsi HTML'e giriyor (bkz. ProjectExplorer). */}
-      <ProjectExplorer projects={projects} services={services} cities={cities} years={years} />
+      {!empty && <ProjectExplorer projects={projects} services={services} cities={cities} />}
     </PageShell>
   );
 }

@@ -41,9 +41,13 @@ export default async function AdminCitiesPage() {
         <div className="mt-8 rounded-2xl border border-ash/70 bg-carbon/60 p-8 text-center">
           <h2 className="font-display text-[1.0625rem] font-semibold text-paper">Henüz saha yok</h2>
           <p className="mx-auto mt-2 max-w-lg text-[0.875rem] leading-relaxed text-smoke">
-            Veritabanı boş olduğu sürece harita, koddaki yer tutucu kayıtları gösteriyor. Aşağıdaki
-            düğme onları veritabanına taşır; ondan sonra hepsi buradan düzenlenebilir — ve gerçek
-            iş kayıtlarıyla değiştirilebilir.
+            Ana sayfadaki haritada şu an hiçbir işaret görünmüyor, proje listesi de boş. Gerçek
+            işleri <span className="text-mist">Yeni saha</span> ile girebilirsiniz.
+          </p>
+          <p className="mx-auto mt-5 max-w-lg text-[0.8125rem] leading-relaxed text-steel">
+            Aşağıdaki düğme koddaki <span className="text-smoke">örnek</span> kayıtları
+            (14 şehir, 16 iş) veritabanına kopyalar. Bunlar gerçek iş geçmişi değil, yapıyı
+            denemek için duran yer tutuculardır — girdikten sonra düzenlenebilir ya da silinebilir.
           </p>
           <ImportSeedCities />
         </div>

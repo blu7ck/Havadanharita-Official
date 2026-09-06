@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getServices } from "@/lib/content/services";
 import { getRoutableProjects } from "@/lib/content/projects";
+import { SITE_URL as SITE } from "@/lib/site";
 
-const SITE = "https://havadanharita.com";
+
 
 /**
  * Site haritasi.
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/projeler`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE}/referanslar`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE}/iletisim`, lastModified: now, changeFrequency: "yearly", priority: 0.8 },
+    { url: `${SITE}/cerez-politikasi`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
   ];
 
   const servicePages: MetadataRoute.Sitemap = services.map((s) => ({

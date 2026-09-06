@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BeatLayer } from "./BeatLayer";
 import { BEATS } from "@/lib/timeline";
 import { company, offices } from "@/data/company";
+import { useLandingContent } from "./LandingContent";
 
 /**
  * Kapanis sahnesi: dik cekim Canakkale'ye kadar yakinlasmis durumda,
@@ -22,6 +23,8 @@ import { company, offices } from "@/data/company";
  * ayni kaynagi kullaniyor.
  */
 export function ContactBeat() {
+  const landing = useLandingContent();
+
   return (
     <BeatLayer beat={BEATS.canakkale} fade={0.04}>
       <div
@@ -32,15 +35,13 @@ export function ContactBeat() {
 
       <div className="relative w-full px-6 md:pl-44 md:pr-6">
         <div className="max-w-lg">
-          <span className="tech-label mb-4 block">Hakkımızda</span>
+          <span className="tech-label mb-4 block">{landing.aboutEyebrow}</span>
           <h2 className="text-balance font-display text-[clamp(1.5rem,3.2vw,2.375rem)] font-bold leading-[1.08] text-paper">
-            İzmir ve Çanakkale&apos;den kalkıyoruz,
-            <span className="text-brand"> Türkiye&apos;nin her yerine iniyoruz.</span>
+            {landing.aboutHeading}
+            <span className="text-brand"> {landing.aboutHeadingAccent}</span>
           </h2>
           <p className="text-balance mt-5 text-[0.9375rem] leading-relaxed text-smoke">
-            Harita mühendisliği ve insansız hava aracı operasyonunu tek ekipte
-            birleştiriyoruz. Sahayı tanıyan bir pilot ve veriyi savunabilen bir
-            mühendis aynı işin iki yarısı.
+            {landing.aboutBody}
           </p>
 
           <dl className="mt-7 grid gap-5 sm:grid-cols-2">

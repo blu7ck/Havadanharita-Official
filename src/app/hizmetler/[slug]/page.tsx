@@ -9,6 +9,7 @@ import type { City } from "@/data/city-types";
 import { getServices, getServiceBySlug } from "@/lib/content/services";
 import { getCities } from "@/lib/content/cities";
 import { company } from "@/data/company";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Hizmet detay sayfasi.
@@ -76,16 +77,16 @@ export default async function ServiceDetailPage({
           "@graph": [
             {
               "@type": "Service",
-              "@id": `https://havadanharita.com/hizmetler/${service.slug}#service`,
+              "@id": `${SITE_URL}/hizmetler/${service.slug}#service`,
               name: service.title,
               serviceType: service.title,
               description: service.summary,
-              url: `https://havadanharita.com/hizmetler/${service.slug}`,
+              url: `${SITE_URL}/hizmetler/${service.slug}`,
               provider: {
                 "@type": "Organization",
                 name: "Havadan Harita",
                 legalName: company.legalName,
-                url: "https://havadanharita.com",
+                url: SITE_URL,
                 email: company.email,
                 telephone: company.phone.display,
               },
@@ -101,7 +102,7 @@ export default async function ServiceDetailPage({
             },
             {
               "@type": "FAQPage",
-              "@id": `https://havadanharita.com/hizmetler/${service.slug}#faq`,
+              "@id": `${SITE_URL}/hizmetler/${service.slug}#faq`,
               mainEntity: service.faq.map((f) => ({
                 "@type": "Question",
                 name: f.q,
@@ -111,18 +112,18 @@ export default async function ServiceDetailPage({
             {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: "https://havadanharita.com" },
+                { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: SITE_URL },
                 {
                   "@type": "ListItem",
                   position: 2,
                   name: "Hizmetlerimiz",
-                  item: "https://havadanharita.com/hizmetler",
+                  item: `${SITE_URL}/hizmetler`,
                 },
                 {
                   "@type": "ListItem",
                   position: 3,
                   name: service.title,
-                  item: `https://havadanharita.com/hizmetler/${service.slug}`,
+                  item: `${SITE_URL}/hizmetler/${service.slug}`,
                 },
               ],
             },

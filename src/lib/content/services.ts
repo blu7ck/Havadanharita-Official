@@ -24,7 +24,8 @@ import { createPublicClient } from "@/lib/supabase/public";
  *
  * Supabase tanimli degilse veya sorgu basarisiz olursa src/data
  * altindaki dosyalara duser. Boylece kurulum yarim kalsa bile site
- * ayakta kalir.
+ * ayakta kalir. BOS tablo bu kapsamda degil: bos liste gecerli bir
+ * cevaptir ve oldugu gibi doner.
  */
 
 export const SERVICES_TAG = "services";
@@ -44,10 +45,18 @@ type ServiceRow = {
   faq: unknown;
   icon: string | null;
   media: unknown;
+  show_in_legend?: boolean | null;
 };
 
-const SELECT =
+const BASE_SELECT =
   "slug, code, title, summary, lead, intro, steps, use_cases, outputs, spec, details, faq, icon, media";
+
+/* show_in_legend sonradan eklenen bir kolon (20260906_acilis_icerigi.sql).
+   Migration henuz calistirilmamis bir veritabaninda bu kolonu istemek
+   sorgunun tamamini dusurur ve site yerel yedege duserdi - yani bir
+   panel ozelligi yuzunden butun icerik gorunmez olurdu. Bu yuzden once
+   genis sorgu deneniyor, kolon yoksa dar sorguya geri donuluyor. */
+const SELECT = BASE_SELECT + ", show_in_legend";
 
 /* jsonb alanlari veritabanindan serbest bicimde gelebiliyor (elle
    duzenlenmis bir kayit, yarim kalmis bir form). Sayfalar bu veriyi
@@ -96,6 +105,8 @@ function rowToService(row: ServiceRow): Service {
     faq: asPairList(row.faq, "q", "a") as Service["faq"],
     icon: row.icon ?? "",
     media: asMedia(row.media),
+    /* Kolon yoksa (eski veritabani) veya null ise gorunur sayiliyor. */
+    showInLegend: row.show_in_legend !== false,
   };
 }
 
@@ -103,29 +114,39 @@ async function fetchServices(): Promise<Service[]> {
   if (!isSupabaseConfigured) return seedServices;
 
   const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("services")
-    .select(SELECT)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  const run = (select: string) =>
+    supabase
+      .from("services")
+      .select(select)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
 
+  let { data, error } = await run(SELECT);
+  if (error && error.message.includes("show_in_legend")) {
+    ({ data, error } = await run(BASE_SELECT));
+  }
+
+  /* Yedege YALNIZCA ariza halinde dusuluyor - bos sonuc ariza degil.
+     Ayrintili gerekce: content/cities.ts. Ozeti: bos tabloyu yedege
+     dusurmek, panelden silinen ya da yayindan kaldirilan icerigin
+     yerine koddaki eski metinlerin gecmesi demekti. */
   if (error) {
-    console.error("[icerik] hizmetler okunamadi, yerel veriye dusuldu:", error.message);
-    return seedServices;
-  }
-  if (!data || data.length === 0) {
-    console.warn(
-      "[icerik] services tablosu bos, yerel veriye dusuldu. " +
-        "Panelde Hizmetler > Mevcut icerigi aktar calistirilmali."
-    );
+    console.error("[icerik] hizmetler okunamadi, yerel yedege dusuldu:", error.message);
     return seedServices;
   }
 
-  return (data as ServiceRow[]).map(rowToService);
+  /* Cift donusum: select dizesi calisma aninda secildigi icin
+     supabase-js satir tipini cikaramiyor ve GenericStringError[]
+     donuyor. Bicim zaten rowToService icinde zorlaniyor. */
+  return ((data ?? []) as unknown as ServiceRow[]).map(rowToService);
 }
 
 /** Yayindaki hizmetler, sirali. Sayfalarin tamami bunu kullaniyor. */
-export const getServices = unstable_cache(fetchServices, ["services:list"], {
+/* Anahtardaki surum: onbellekte DURAN kayitlar eski bicimde olabilir
+   (showInLegend alani olmayan). Anahtari degistirmek onlari gecersiz
+   kiliyor - alan eksikliginden kaynaklanan bir cokme yasandi, tekrari
+   olmasin. */
+export const getServices = unstable_cache(fetchServices, ["services:list:v2"], {
   tags: [SERVICES_TAG],
 });
 

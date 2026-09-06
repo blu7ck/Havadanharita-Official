@@ -59,6 +59,7 @@ zarar vermez.
 | 2 | `supabase/migrations/20260905_saha_projeleri.sql` | `cities` + `projects` tabloları |
 | 3 | `supabase/migrations/20260905_cartax_gomme.sql` | `projects.cartax_share` kolonu |
 | 4 | `supabase/migrations/20260905_proje_sayfalari.sql` | `projects.slug/summary/description` + mevcut kayıtlara adres üretimi |
+| 5 | `supabase/migrations/20260906_acilis_icerigi.sql` | `landing_content` tablosu (açılış sayfası metinleri) + `services.show_in_legend` kolonu |
 
 ### Yönetici hesabı
 
@@ -79,16 +80,43 @@ Hesap Auth'ta kalır ama panele giremez.
 
 > Parolayı proje dosyalarına yazma — parola yöneticisinde dursun.
 
+### Panel sekmeleri
+
+| Sekme | Yönettiği şey |
+|-------|---------------|
+| **Hizmetler** | Hizmet metinleri, medya, sıra, yayın durumu |
+| **Sahalar** | Haritadaki şehirler ve altındaki iş kayıtları |
+| **Düzenle** | Açılış sayfasının metinleri: karşılama, süreç adımları, CartaX cümlesi, harita başlıkları, lejant ve hakkımızda — ayrıca lejantta hangi yöntemin görüneceği ve sırası |
+
+### Panelde ne varsa sitede o var
+
+Bu kural bilerek katı: **boş liste geçerli bir cevaptır.** Tüm sahaları
+silersen harita boşalır, tüm hizmetleri yayından kaldırırsan hizmetler sayfası
+boşalır, Düzenle'de bir metni silersen o metin sitede de yok olur.
+
+`src/data/` altındaki dosyalar bunun *yedeği değil*, yalnızca iki dar durumda
+devreye giriyor:
+
+| Durum | Ne olur |
+|-------|---------|
+| Supabase ortam değişkenleri hiç tanımlı değil | Site `src/data/` ile çalışır (env'siz geliştirme kurulumu) |
+| `services` sorgusu hata verir | Hizmetler `src/data/services.ts`'ten okunur — orası gerçek katalog, sitenin ayakta kalması doğru |
+| `cities` sorgusu hata verir | **Boş liste** döner. `src/data/cities.ts` yer tutucu; kesintide uydurma referans yayınlamaktansa proje bölümü boş kalır |
+| `landing_content` satırı hiç yok | `src/data/landing.ts` metinleri kullanılır (ilk kayda kadar) |
+
+> Bir zamanlar boş tablo da yedeğe düşüyordu. Sonucu şuydu: panelden her şeyi
+> siliyorsun, sitede hiçbir şey değişmiyor — çünkü kodda duran yer tutucular
+> geri geliyordu. Kaldırıldı.
+
 ### İçeriği aktar
 
-Panele girdikten sonra iki yerde birer düğme var:
+Veritabanı boşken panelde birer düğme çıkıyor:
 
-- `/admin/hizmetler` → **Mevcut içeriği aktar** (10 hizmet)
-- `/admin/sahalar` → **Mevcut içeriği aktar** (14 şehir, 16 iş)
+- `/admin/hizmetler` → **Mevcut içeriği aktar** (10 hizmet — gerçek katalog)
+- `/admin/sahalar` → **Örnek kayıtları aktar** (14 şehir, 16 iş — **yer tutucu**,
+  gerçek iş geçmişi değil)
 
-Bunlar `src/data/` altındaki kayıtları veritabanına taşır. Aynı adrese sahip
-kayda dokunmaz, yani ikinci kez basmak güvenlidir. Ondan sonra `src/data/`
-yalnızca yedek: Supabase erişilemez olursa site o dosyalara düşer.
+Aynı adrese sahip kayda dokunmaz, yani ikinci kez basmak güvenlidir.
 
 ---
 
@@ -122,24 +150,47 @@ biner. Nameserver değiştirilecekse önce MX/SPF/DKIM kayıtları taşınmalı,
 
 ## Analitik
 
-**Kurulu:** Vercel Speed Insights (`src/app/layout.tsx`). Gerçek ziyaretçilerden
-Core Web Vitals ölçüyor. Açılış sayfası WebGL sahnesi çalıştırdığı için bu
-ölçüm burada özellikle anlamlı — laboratuvar testleri o yükün gerçek
-cihazlardaki karşılığını göstermiyor. Çerezsiz, onay bandı gerektirmiyor.
+**Kurulu ve çalışıyor:**
 
-**Yayına alırken yapılacaklar** (gerçek alan adı bağlandıktan sonra, önce değil):
+- **Vercel Speed Insights** — gerçek ziyaretçilerden Core Web Vitals. Açılış
+  sayfası WebGL sahnesi çalıştırdığı için burada özellikle anlamlı. Çerezsiz.
+- **Vercel Web Analytics** — çerezsiz sayfa/ziyaretçi sayımı. Vercel panelinden
+  etkinleştirilmesi gerekiyor.
+- **GA4 + KVKK çerez onay bandı** (`src/components/analytics/Analytics.tsx`) —
+  `NEXT_PUBLIC_GA_ID` tanımlıysa devreye giriyor.
 
-- **Google Search Console** — SEO işinin karşılığı orada görünür: hangi sorgu
-  hangi hizmet/proje sayfasına iniyor. Doğrulama gerçek alan adında yapılmalı.
-- **GA4** — Search Console ile eşleştir. **Çerez kullandığı için KVKK onay bandı
-  şart** ve bant "kabul et" denmeden `gtag` yüklememeli. Sitede şu an onay bandı
-  yok; GA4 ile birlikte kurulması gereken bir iş.
-- **Vercel Web Analytics** (isteğe bağlı, tek satır) — çerezsiz olduğu için
-  onay vermeyen ziyaretçileri de sayar. GA4 rakamları onay reddi yüzünden
-  sistematik olarak eksik çıkar; gerçek trafik hacmini bu gösterir.
+**GA4 nasıl çalışıyor:** onay verilmeden `gtag` **hiç yüklenmiyor**. Google'ın
+Consent Mode'u reddedilse bile çerezsiz sinyal göndermeye izin veriyor; burada
+o yol tercih edilmedi, savunması zayıf. Karar verilmemişse veya reddedilmişse
+Google'a tek bir istek bile çıkmıyor.
 
-GA4 mülkünü geçici `*.vercel.app` adresinde açma — sonra gerçek alan adına
-taşımak veriyi kirletir.
+`NEXT_PUBLIC_GA_ID` boşsa bileşen hiçbir şey render etmiyor — çerez bandı da
+çıkmıyor. Yerel geliştirme ve preview ortamları etkilenmiyor.
+
+`/admin` altında ne ölçüm var ne de band.
+
+**Yapılacaklar sende:** GA4 mülkü açma, Search Console doğrulaması ve Vercel
+Web Analytics'i etkinleştirme adım adım [`docs/ANALITIK-KURULUM.md`](docs/ANALITIK-KURULUM.md)
+dosyasında.
+
+---
+
+## SEO / GEO
+
+**Kanonik alan adı `https://www.havadanharita.com`** — apex buraya 308 ile
+yönleniyor. Adres **`src/lib/site.ts`** içinde tek yerde tanımlı; kanonik
+etiketler, site haritası, robots ve tüm yapılandırılmış veri oradan besleniyor.
+Alan adı değişirse tek satır yeterli.
+
+- **`/sitemap.xml`** — sabit sayfalar + hizmet + proje sayfaları, katalogdan üretiliyor
+- **`/robots.txt`** — üretken arama tarayıcıları bilinçli olarak engellenmiyor;
+  kapalı tek yer `/admin`
+- **`/llms.txt`** — üretken arama motorları için: hangi sayfa neyi cevaplıyor.
+  İçeriği katalogdan üretiliyor, panelden içerik eklendikçe kendiliğinden
+  güncelleniyor.
+- **Yapılandırılmış veri** — hizmet sayfalarında `Service` + `FAQPage`,
+  proje sayfalarında `CreativeWork` (+ `spatialCoverage` ile sahanın koordinatı),
+  hepsinde `BreadcrumbList`
 
 ---
 
@@ -165,7 +216,7 @@ argüman alıyor. `use cache` direktifi kullanılmadı çünkü `cacheComponents
 gerektiriyor ve o bayrak PPR + `<Activity>` ile gezinme durumu koruma getiriyor
 — açılış sayfasındaki WebGL sahnesi için risk.
 
-**Önbellek anahtarlarında sürüm var** (`cities:list:v2`). Dönen nesnenin şekli
+**Önbellek anahtarlarında sürüm var** (`cities:list:v2`, `services:list:v2`). Dönen nesnenin şekli
 değiştiğinde numarayı artır, yoksa eski önbellek girişleri olmayan alanları
 okumaya çalışır.
 

@@ -52,4 +52,10 @@ export type Service = {
   /** Harita isaretinin sembolu (24x24 viewBox, stroke) */
   icon: string;
   media: ServiceMedia;
+  /** Ana sayfadaki harita lejantinda gorunsun mu.
+      Yayin durumundan BAGIMSIZ: sayfasi yayinda olan bir hizmetin
+      lejantta yer almamasi mesru (lejant on kalem tasidiginda
+      okunmaz hale geliyor). Tanimsizsa gorunur sayiliyor - eski
+      kayitlar ve yerel yedek veri icin. */
+  showInLegend?: boolean;
 };

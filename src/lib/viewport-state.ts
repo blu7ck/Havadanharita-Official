@@ -19,6 +19,9 @@ export type ViewportState = {
   pointerActive: boolean;
   /** Imlecin uzerinde durdugu etkilesimli hedefin ekran kutusu (LiDAR taramasi bunu hedefler) */
   hoverRect: { x: number; y: number; w: number; h: number } | null;
+  /** Uzerine gelinen hedef bir "konma" noktasi mi (data-lidar-perch).
+      Boyleyse drone huzmeyi sondurup hedefin uzerine iniyor. */
+  hoverPerch: boolean;
 };
 
 export const viewport: ViewportState = {
@@ -30,6 +33,7 @@ export const viewport: ViewportState = {
   pointerNy: 0,
   pointerActive: false,
   hoverRect: null,
+  hoverPerch: false,
 };
 
 /** Kare hizindan bagimsiz yumusatma (lerp'in delta-time'a duyarli hali). */

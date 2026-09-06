@@ -8,6 +8,7 @@ import { CartaXEmbed } from "@/components/cartax/CartaXEmbed";
 import { getRoutableProjects, getProjectBySlug } from "@/lib/content/projects";
 import { getServices } from "@/lib/content/services";
 import { company } from "@/data/company";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Proje detay sayfasi.
@@ -75,16 +76,16 @@ export default async function ProjectDetailPage({
           "@graph": [
             {
               "@type": "CreativeWork",
-              "@id": `https://havadanharita.com/projeler/${project.slug}#work`,
+              "@id": `${SITE_URL}/projeler/${project.slug}#work`,
               name: project.title,
               description: project.summary || project.title,
-              url: `https://havadanharita.com/projeler/${project.slug}`,
+              url: `${SITE_URL}/projeler/${project.slug}`,
               ...(project.year !== null ? { dateCreated: String(project.year) } : {}),
               creator: {
                 "@type": "Organization",
                 name: "Havadan Harita",
                 legalName: company.legalName,
-                url: "https://havadanharita.com",
+                url: SITE_URL,
               },
               /* Coğrafi kapsam bu is icin anlamli bir isaretleme: harita
                  uretimi mekana bagli bir cikti. */
@@ -102,7 +103,7 @@ export default async function ProjectDetailPage({
                     about: {
                       "@type": "Service",
                       name: service.title,
-                      url: `https://havadanharita.com/hizmetler/${service.slug}`,
+                      url: `${SITE_URL}/hizmetler/${service.slug}`,
                     },
                   }
                 : {}),
@@ -110,18 +111,18 @@ export default async function ProjectDetailPage({
             {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: "https://havadanharita.com" },
+                { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: SITE_URL },
                 {
                   "@type": "ListItem",
                   position: 2,
                   name: "Örnek Projeler",
-                  item: "https://havadanharita.com/projeler",
+                  item: `${SITE_URL}/projeler`,
                 },
                 {
                   "@type": "ListItem",
                   position: 3,
                   name: project.title,
-                  item: `https://havadanharita.com/projeler/${project.slug}`,
+                  item: `${SITE_URL}/projeler/${project.slug}`,
                 },
               ],
             },

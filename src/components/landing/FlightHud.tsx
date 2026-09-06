@@ -47,7 +47,6 @@ export function FlightHud() {
   const altRef = useRef<HTMLSpanElement>(null);
   const latRef = useRef<HTMLSpanElement>(null);
   const lonRef = useRef<HTMLSpanElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,7 +70,6 @@ export function FlightHud() {
         markerRef.current.style.transform = `translateY(${((1 - t) * TRACK_HEIGHT).toFixed(1)}px)`;
       }
 
-      if (hintRef.current) hintRef.current.style.opacity = String(clamp(1 - p / 0.03));
       if (shellRef.current) shellRef.current.style.opacity = String(0.001 + clamp((p - 0.008) / 0.02) * 0.999);
 
       raf = requestAnimationFrame(tick);
@@ -119,17 +117,6 @@ export function FlightHud() {
         </div>
       </div>
 
-      {/* Kaydirma ipucu */}
-      <div
-        ref={hintRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-8 z-40 flex flex-col items-center gap-2"
-      >
-        <span className="tech-label">Kaydırın</span>
-        <span className="relative block h-9 w-px overflow-hidden bg-ash">
-          <span className="absolute inset-x-0 top-0 block h-3 animate-[hud-drop_1.8s_ease-in-out_infinite] bg-brand" />
-        </span>
-      </div>
     </>
   );
 }

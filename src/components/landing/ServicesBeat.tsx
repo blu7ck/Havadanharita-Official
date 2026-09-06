@@ -7,6 +7,8 @@ import { BEATS } from "@/lib/timeline";
 import { useServiceCatalog } from "@/components/services/ServiceCatalog";
 import { useCityCatalog } from "@/components/map/CityCatalog";
 import { useStore } from "@/lib/store";
+import { useLandingContent } from "./LandingContent";
+import { fillHint } from "@/data/landing";
 import type { Service } from "@/data/service-types";
 import type { City, Project } from "@/data/city-types";
 
@@ -31,10 +33,12 @@ import type { City, Project } from "@/data/city-types";
 export function ServicesBeat() {
   const services = useServiceCatalog();
   const cities = useCityCatalog();
+  const landing = useLandingContent();
   const activeCity = useStore((s) => s.activeCity);
   const setActiveCity = useStore((s) => s.setActiveCity);
   const city = activeCity ? (cities.find((c) => c.id === activeCity) ?? null) : null;
   const totalProjects = cities.reduce((n, c) => n + c.projects.length, 0);
+  const legendServices = services.filter((s) => s.showInLegend !== false);
 
   return (
     <BeatLayer beat={BEATS.map}>
@@ -43,14 +47,27 @@ export function ServicesBeat() {
             Ipucu buraya tasindi - alt banttaki "Yontemler" basliginin
             yaninda dururken iki alakasiz mesaj tek satirda cakisiyordu. */}
         <div className="max-w-md">
-          <span className="tech-label mb-3 block">Hizmetlerimiz</span>
+          <span className="tech-label mb-3 block">{landing.mapEyebrow}</span>
           <h2 className="text-balance font-display text-[clamp(1.375rem,2.4vw,1.875rem)] font-bold leading-[1.12] text-paper">
-            Her arazi tipine ve her doğruluk beklentisine karşılık gelen bir yöntem.
+            {landing.mapHeading}
           </h2>
-          {!city && (
+          {/* Saha yoksa ipucu hic basilmiyor: haritada isaret olmadigi
+              icin "haritadan bir isaret secin" cumlesi anlamsiz, ustelik
+              "0 sehirde tamamlanan 0 is" gibi bir satir cikardi. */}
+          {!city && cities.length > 0 && (
             <p className="mt-3 text-[0.8125rem] leading-relaxed text-smoke">
-              <span className="text-brand">{cities.length} şehirde</span> tamamlanan{" "}
-              <span className="text-brand">{totalProjects} iş</span> için haritadan bir işaret seçin.
+              {/* Sayilar sablondaki {sehir} / {is} yer tutucularindan
+                  geliyor; boylece cumle panelden serbestce yazilabiliyor
+                  ama rakamlar hep guncel ve vurgulu kaliyor. */}
+              {fillHint(landing.mapHint, { sehir: cities.length, is: totalProjects }).map((part, i) =>
+                part.accent ? (
+                  <span key={i} className="text-brand">
+                    {part.text}
+                  </span>
+                ) : (
+                  <span key={i}>{part.text}</span>
+                )
+              )}
             </p>
           )}
         </div>
@@ -107,7 +124,18 @@ export function ServicesBeat() {
             </div>
           )}
 
-          <ServiceLegend services={services} />
+          {/* Lejantta yalnizca panelde isaretlenen yontemler var:
+              on kalem yan yana dizildiginde serit okunmuyordu.
+              Hicbiri isaretli degilse kutu da cizilmiyor - bos bir
+              cerceve bozuk sayfa izlenimi veriyor. */}
+          {legendServices.length > 0 && (
+            <ServiceLegend
+              services={legendServices}
+              title={landing.legendTitle}
+              note={landing.legendNote}
+              linkLabel={landing.legendLinkLabel}
+            />
+          )}
         </div>
       </div>
     </BeatLayer>
@@ -171,14 +199,22 @@ function ProjectEntry({ project, code }: { project: Project; code?: string }) {
  * Harita lejanti. Semboller CityPins ile ayni kaynaktan (service.icon)
  * geliyor; biri degistiginde otekini elle guncellemek gerekmiyor.
  */
-function ServiceLegend({ services }: { services: Service[] }) {
+function ServiceLegend({
+  services,
+  title,
+  note,
+  linkLabel,
+}: {
+  services: Service[];
+  title: string;
+  note: string;
+  linkLabel: string;
+}) {
   return (
     <div className="rounded-xl border border-ash/60 bg-black/70 px-4 py-3 backdrop-blur-md">
       <div className="mb-2.5 flex items-baseline gap-3 border-b border-ash/50 pb-2.5">
-        <span className="tech-label whitespace-nowrap">Yöntemler</span>
-        <span className="hidden text-[0.75rem] text-steel sm:inline">
-          Haritadaki işaretler bu yöntemleri gösterir
-        </span>
+        <span className="tech-label whitespace-nowrap">{title}</span>
+        <span className="hidden text-[0.75rem] text-steel sm:inline">{note}</span>
         <Link
           href="/hizmetler"
           data-lidar-target
@@ -186,7 +222,7 @@ function ServiceLegend({ services }: { services: Service[] }) {
                      text-brand transition-colors hover:text-brand-bright
                      outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          Tüm hizmetler
+          {linkLabel}
           <span aria-hidden="true">→</span>
         </Link>
       </div>

@@ -15,6 +15,7 @@ const NAV = [
   { href: "/admin", label: "Genel bakış", exact: true },
   { href: "/admin/hizmetler", label: "Hizmetler", exact: false },
   { href: "/admin/sahalar", label: "Sahalar", exact: false },
+  { href: "/admin/duzenle", label: "Düzenle", exact: false },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -28,7 +29,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             href="/admin"
             className="shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <LogoLockup markClass="h-6 w-auto" />
+            <LogoLockup markClass="h-8 w-auto" />
           </Link>
 
           <nav aria-label="Panel" className="flex items-center gap-1">
