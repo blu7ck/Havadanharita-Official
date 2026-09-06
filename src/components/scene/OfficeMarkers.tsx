@@ -9,7 +9,7 @@ import { offices } from "@/data/company";
 import { viewport, range, smoothstep } from "@/lib/viewport-state";
 
 /**
- * Ofis isaretleri: Izmir merkez, Canakkale sube.
+ * Ofis isaretleri: Izmir ve Canakkale.
  *
  * Yalnizca kapanis sahnesinde gorunuyorlar - saha isaretleri (CityPins) o
  * anda cekiliyor, boylece iki isaret turu ust uste binmiyor.
@@ -85,9 +85,6 @@ export function OfficeMarkers() {
                 {/* Etiket disari tasiyor, konumu etkilemiyor */}
                 <span className="absolute left-6 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md
                                  border border-frost/20 bg-black/80 px-2.5 py-1 backdrop-blur-sm">
-                  <span className="block text-[0.5625rem] font-medium uppercase tracking-[0.16em] text-frost/70">
-                    {office.kind}
-                  </span>
                   <span className="block text-[0.75rem] font-medium text-paper">{office.city}</span>
                 </span>
               </div>

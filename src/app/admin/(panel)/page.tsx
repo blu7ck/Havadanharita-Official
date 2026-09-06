@@ -1,21 +1,39 @@
 import Link from "next/link";
 import { listServicesForAdmin } from "@/lib/content/admin-services";
+import { listCitiesForAdmin, MISSING_TABLE, type CitySummary } from "@/lib/content/admin-cities";
 
 export const metadata = { title: "Genel bakış" };
 
 /**
  * Panel giris ekrani.
  *
- * Ozet degil KONTROL LISTESI: yayindaki hizmet sayisi degil, "eksik olan
- * ne" gosteriliyor. Medyasi olmayan ve taslakta bekleyen kayitlar one
- * cikiyor - panelin ilk ekraninda ise yarayan bilgi bu.
+ * Iki bolum, iki kutu: hizmetler (yontem katalogu) ve sahalar (harita
+ * uzerindeki isaretler ve altlarindaki isler). Her kutu kendi ekranina
+ * gidiyor.
+ *
+ * "Gorseli eksik" sayaci kaldirildi: medya opsiyonel, eksik olmasi bir
+ * hata degil - panelin giris ekraninda uyari gibi durmasinin anlami
+ * yoktu. Sahalarin sayilari eklendi; onceden yalnizca hizmetler
+ * sayiliyordu, oysa yayin durumu asil sahalarda degisiyor.
  */
 export default async function AdminHome() {
   const services = await listServicesForAdmin();
 
-  const published = services.filter((s) => s.published);
-  const drafts = services.filter((s) => !s.published);
-  const missingMedia = published.filter((s) => !s.hasMedia);
+  /* Saha tablosu yoksa (migration calistirilmamis) giris ekrani cokmemeli;
+     o kutu yerine kurulum notu gosteriliyor. */
+  let cities: CitySummary[] | null = null;
+  try {
+    cities = await listCitiesForAdmin();
+  } catch (e) {
+    if (!(e instanceof Error && e.message === MISSING_TABLE)) throw e;
+  }
+
+  const servicesPublished = services.filter((s) => s.published).length;
+  const servicesDraft = services.length - servicesPublished;
+
+  const citiesPublished = cities?.filter((c) => c.published).length ?? 0;
+  const citiesDraft = (cities?.length ?? 0) - citiesPublished;
+  const projectCount = cities?.reduce((n, c) => n + c.projectCount, 0) ?? 0;
 
   return (
     <>
@@ -24,56 +42,50 @@ export default async function AdminHome() {
         İçerik değişiklikleri kaydedildiği anda siteye yansır.
       </p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <Stat label="Yayında" value={published.length} href="/admin/hizmetler" />
-        <Stat label="Taslak" value={drafts.length} href="/admin/hizmetler" tone={drafts.length ? "warn" : "calm"} />
-        <Stat
-          label="Görseli eksik"
-          value={missingMedia.length}
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <Panel
           href="/admin/hizmetler"
-          tone={missingMedia.length ? "warn" : "calm"}
+          title="Hizmetler"
+          note="Haritanın altındaki yöntem lejantı ve hizmet sayfaları"
+          stats={[
+            { label: "Yayında", value: servicesPublished },
+            { label: "Taslak", value: servicesDraft, warn: true },
+          ]}
         />
-      </div>
 
-      {missingMedia.length > 0 && (
-        <section className="mt-8 rounded-2xl border border-ash/70 bg-carbon/60 p-5">
-          <h2 className="font-display text-[0.9375rem] font-semibold text-paper">
-            Yayında ama görseli yok
-          </h2>
-          <p className="mt-1 text-[0.8125rem] text-smoke">
-            Bu hizmetler sitede yer tutucu çerçeveyle görünüyor.
-          </p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {missingMedia.map((s) => (
-              <li key={s.id}>
-                <Link
-                  href={`/admin/hizmetler/${s.id}`}
-                  className="inline-flex items-baseline gap-2 rounded-full border border-ash/70 bg-black/40 px-3 py-1.5
-                             text-[0.8125rem] text-mist transition-colors hover:border-brand/50 hover:text-paper
-                             outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                >
-                  <span className="telemetry text-brand">{s.code}</span>
-                  {s.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        {cities === null ? (
+          <div className="rounded-2xl border border-brand/30 bg-brand/[0.04] p-5">
+            <span className="tech-label block text-[0.6875rem]">Sahalar</span>
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-smoke">
+              Tablolar henüz kurulmamış. Kurulum adımı için Sahalar ekranını açın.
+            </p>
+          </div>
+        ) : (
+          <Panel
+            href="/admin/sahalar"
+            title="Sahalar"
+            note={`Haritadaki işaretler · toplam ${projectCount} iş`}
+            stats={[
+              { label: "Yayında", value: citiesPublished },
+              { label: "Taslak", value: citiesDraft, warn: true },
+            ]}
+          />
+        )}
+      </div>
     </>
   );
 }
 
-function Stat({
-  label,
-  value,
+function Panel({
   href,
-  tone = "calm",
+  title,
+  note,
+  stats,
 }: {
-  label: string;
-  value: number;
   href: string;
-  tone?: "calm" | "warn";
+  title: string;
+  note: string;
+  stats: { label: string; value: number; warn?: boolean }[];
 }) {
   return (
     <Link
@@ -81,14 +93,24 @@ function Stat({
       className="rounded-2xl border border-ash/70 bg-carbon/60 p-5 transition-colors hover:border-brand/40
                  outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
-      <span className="tech-label block text-[0.6875rem]">{label}</span>
-      <span
-        className={`mt-1.5 block font-display text-3xl font-bold ${
-          tone === "warn" && value > 0 ? "text-brand" : "text-paper"
-        }`}
-      >
-        {value}
-      </span>
+      <span className="tech-label block text-[0.6875rem]">{title}</span>
+
+      <div className="mt-3 flex items-end gap-8">
+        {stats.map((s) => (
+          <span key={s.label} className="flex flex-col">
+            <span
+              className={`font-display text-3xl font-bold leading-none ${
+                s.warn && s.value > 0 ? "text-brand" : "text-paper"
+              }`}
+            >
+              {s.value}
+            </span>
+            <span className="mt-1.5 text-[0.75rem] text-smoke">{s.label}</span>
+          </span>
+        ))}
+      </div>
+
+      <p className="mt-4 text-[0.75rem] leading-relaxed text-steel">{note}</p>
     </Link>
   );
 }

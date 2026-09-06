@@ -34,7 +34,7 @@ export async function GET() {
     "> İnsansız hava araçlarıyla yüksek hassasiyetli haritalama ve coğrafi veri üretimi: " +
       "hava LiDAR, yersel lazer tarama, fotogrametri, halihazır harita üretimi, batimetri, " +
       "dijital ikiz/BIM, CBS veri üretimi ve coğrafi analizler. " +
-      `${offices.map((o) => `${o.city} ${o.kind.toLowerCase()}`).join(", ")}; Türkiye geneli saha operasyonu.`
+      `${offices.map((o) => o.city).join(" ve ")} ofisleri; Türkiye geneli saha operasyonu.`
   );
   lines.push("");
   lines.push(

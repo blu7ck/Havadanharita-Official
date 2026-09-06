@@ -69,13 +69,13 @@ export function SiteFooter() {
           </Link>
           <p className="mt-4 max-w-xs text-[0.8125rem] leading-relaxed text-smoke">
             İnsansız hava araçlarıyla fotogrametri, LiDAR ve 3B modelleme.
-            İzmir merkez, Çanakkale şube; Türkiye geneli saha operasyonu.
+            İzmir ve Çanakkale ofisleri, Türkiye geneli saha operasyonu.
           </p>
           <dl className="mt-4 flex flex-col gap-2">
             {offices.map((office) => (
               <div key={office.id} className="max-w-xs">
                 <dt className="text-[0.5625rem] font-bold uppercase tracking-[0.16em] text-brand">
-                  {office.kind} · {office.city}
+                  {office.city}
                 </dt>
                 <dd className="mt-0.5 text-[0.75rem] leading-relaxed text-smoke">{office.address}</dd>
               </div>

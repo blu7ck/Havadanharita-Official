@@ -5,10 +5,11 @@
  * altbilgi bunlardan besleniyor - adres bir yerde guncellenince her yerde
  * guncelleniyor.
  */
+/* Ofisler arasinda "merkez / sube" ayrimi TASINMIYOR: iki ofis de ayni
+   isi yapiyor, ziyaretci icin hangisinin merkez oldugu bir sey ifade
+   etmiyordu - yalnizca sehir ve adres anlamli. */
 export type Office = {
   id: string;
-  /** "Merkez" / "Şube" */
-  kind: string;
   city: string;
   address: string;
   /** Haritadaki isaretin yaklasik konumu */
@@ -29,7 +30,6 @@ export const company = {
 export const offices: Office[] = [
   {
     id: "izmir",
-    kind: "Merkez",
     city: "İzmir",
     address: "Adalet Mah. Manas Bul. Folkart Towers No:39/3408 Bayraklı/İzmir",
     // Folkart Towers, Bayrakli - yaklasik
@@ -38,7 +38,6 @@ export const offices: Office[] = [
   },
   {
     id: "canakkale",
-    kind: "Şube",
     city: "Çanakkale",
     address: "İsmetpaşa Mah. Demircioğlu Cad. Değirmenci Apt. A Blok No:102/15 Merkez/Çanakkale",
     /* Canakkale kent merkezi, bogazin Anadolu yakasi.

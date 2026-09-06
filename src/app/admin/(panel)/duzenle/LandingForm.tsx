@@ -410,10 +410,45 @@ function Field({
   );
 }
 
-/** Adim sembolu - hazir setten secim. */
+/**
+ * Adim sembolu - hazir setten secim.
+ *
+ * Surec adimlarinin kendi ozgun sembolleri var (delta kanatli arac,
+ * nisangah, katmanlar) ve bunlar hazir sette YOK. Liste yalnizca hazir
+ * setten olusursa hicbiri secili gorunmuyor; yonetici bir sembole basip
+ * fikrini degistirdiginde eskisine donmesinin yolu kalmiyordu. Bu yuzden
+ * listede olmayan mevcut sembol basa "Mevcut" olarak ekleniyor.
+ */
 function IconPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const custom = value && !ICON_PRESETS.some((p) => p.path === value) ? value : null;
+
   return (
     <div className="flex flex-wrap items-center gap-1.5">
+      {custom && (
+        <button
+          type="button"
+          onClick={() => onChange(custom)}
+          title="Mevcut sembol"
+          aria-label="Mevcut sembol"
+          aria-pressed
+          className="grid h-8 w-8 place-items-center rounded border border-brand bg-brand text-void
+                     outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4">
+            <path
+              d={custom}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      )}
+
+      {custom && <span aria-hidden="true" className="mx-1 h-5 w-px bg-ash" />}
+
       {ICON_PRESETS.map((preset) => {
         const active = preset.path === value;
         return (

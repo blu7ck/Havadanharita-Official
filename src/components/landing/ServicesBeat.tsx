@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { BeatLayer } from "./BeatLayer";
@@ -72,58 +73,8 @@ export function ServicesBeat() {
           )}
         </div>
 
-        {/* Alt: secili sehir paneli ve yontem lejanti */}
+        {/* Alt: yontem lejanti */}
         <div className="flex flex-col gap-4">
-          {city && (
-            <div className="ml-auto w-full max-w-[22rem]">
-              <div className="rounded-xl border border-brand/40 bg-black/80 p-4 backdrop-blur-md">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="tech-label block">Saha</span>
-                    <h3 className="mt-0.5 font-display text-lg font-bold leading-tight text-paper">
-                      {city.name}
-                    </h3>
-                    <span className="telemetry mt-1 block text-steel">
-                      {city.lat.toFixed(2)}° K · {city.lon.toFixed(2)}° D
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveCity(null)}
-                    aria-label="Paneli kapat"
-                    className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-ash text-smoke
-                               transition-colors hover:border-brand/60 hover:text-brand
-                               outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                  >
-                    <span aria-hidden="true" className="text-xs">✕</span>
-                  </button>
-                </div>
-
-                <ul className="mt-3.5 flex flex-col gap-3">
-                  {city.projects.map((p) => (
-                    <ProjectEntry
-                      key={p.id}
-                      project={p}
-                      code={services.find((x) => x.slug === p.serviceSlug)?.code}
-                    />
-                  ))}
-                </ul>
-
-                <Link
-                  href={`/projeler?sehir=${city.slug}`}
-                  data-lidar-target
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border
-                             border-brand/40 px-4 py-2 font-display text-[0.6875rem] font-bold uppercase
-                             tracking-[0.14em] text-brand transition-colors hover:bg-brand hover:text-void
-                             outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                >
-                  İncele
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
-          )}
-
           {/* Lejantta yalnizca panelde isaretlenen yontemler var:
               on kalem yan yana dizildiginde serit okunmuyordu.
               Hicbiri isaretli degilse kutu da cizilmiyor - bos bir
@@ -138,7 +89,114 @@ export function ServicesBeat() {
           )}
         </div>
       </div>
+
+      {/* Secili saha: ekranin ortasinda, harita bulanikken.
+          Onceki hali sag alt kosede kucuk bir panel idi; harita hala net
+          durdugu icin goz nereye bakacagini bilemiyordu ve kart, altindaki
+          isaretlerle yarisiyordu. */}
+      {city && (
+        <CityDialog
+          city={city}
+          services={services}
+          onClose={() => setActiveCity(null)}
+        />
+      )}
     </BeatLayer>
+  );
+}
+
+/**
+ * Secili sahanin karti: ekranin ortasinda, haritanin onunde.
+ *
+ * Harita TAM EKRAN BULANIKLASTIRILMIYOR - denendi, tarayici isleyicisini
+ * kilitliyor; gerekcesi scene/SceneRoot.tsx basinda yaziyor. Yerine agir
+ * bir karartma perdesi var: harita geriye cekiliyor, kart one cikiyor.
+ * Kartin kendi arkasi buzlu (`backdrop-blur-xl`) - kucuk bir alan oldugu
+ * icin maliyeti yok ve "cam panel" hissini o veriyor.
+ *
+ * Perde <button>: disari tiklamak kapatiyor, Escape de kapatiyor.
+ */
+function CityDialog({
+  city,
+  services,
+  onClose,
+}: {
+  city: City;
+  services: Service[];
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="absolute inset-0">
+      <button
+        type="button"
+        aria-label="Kartı kapat"
+        onClick={onClose}
+        className="absolute inset-0 h-full w-full cursor-default bg-black/78"
+      />
+
+      <div className="pointer-events-none absolute inset-0 grid place-items-center overflow-y-auto p-6">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${city.name} sahası`}
+          data-interactive
+          className="pointer-events-auto w-full max-w-[30rem] rounded-2xl border border-brand/40
+                     bg-black/85 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="tech-label block">Saha</span>
+              <h3 className="mt-0.5 font-display text-xl font-bold leading-tight text-paper">
+                {city.name}
+              </h3>
+              <span className="telemetry mt-1 block text-steel">
+                {city.lat.toFixed(2)}° K · {city.lon.toFixed(2)}° D
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Kartı kapat"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ash text-smoke
+                         transition-colors hover:border-brand/60 hover:text-brand
+                         outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <span aria-hidden="true" className="text-xs">✕</span>
+            </button>
+          </div>
+
+          <ul className="mt-4 flex flex-col gap-3">
+            {city.projects.map((p) => (
+              <ProjectEntry
+                key={p.id}
+                project={p}
+                code={services.find((x) => x.slug === p.serviceSlug)?.code}
+              />
+            ))}
+          </ul>
+
+          <Link
+            href={`/projeler?sehir=${city.slug}`}
+            data-lidar-target
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border
+                       border-brand/40 px-4 py-2.5 font-display text-[0.6875rem] font-bold uppercase
+                       tracking-[0.14em] text-brand transition-colors hover:bg-brand hover:text-void
+                       outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            İncele
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 

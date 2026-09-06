@@ -20,6 +20,17 @@ import { useStore } from "@/lib/store";
  * kure yuzeyindeki ince vektor cizgileri var; klasik derinlik tamponu bu
  * araligi tasiyamiyor ve z-fighting olusuyor.
  */
+/* TAM EKRAN BULANIKLIK DENENDI VE GERI ALINDI.
+   Saha karti acilirken haritayi bulaniklastirmak istendi. Iki yol da
+   test edildi: sahne kapsayicisina `filter: blur()` ve tuvalin uzerine
+   tam ekran `backdrop-filter: blur()`. Ikisi de tarayici isleyicisini
+   kilitledi (sayfa 45 sn'den uzun cevapsiz kaldi, taze sekmede de
+   tekrarlandi). Sebep muhtemelen su: canli bir WebGL tuvalinin uzerine
+   tam ekran bir bulaniklik kondugunda tarayici hizli birlestirme yolunu
+   birakip her karede tuvali okumak zorunda kaliyor.
+   Kucuk alanlarda sorun yok - navbar, lejant ve pinler `backdrop-blur`
+   kullanmaya devam ediyor. Karti one cikarmak icin tam ekran perde +
+   buzlu kart yeterli oldu (bkz. landing/ServicesBeat CityDialog). */
 export function SceneRoot() {
   const setSceneReady = useStore((s) => s.setSceneReady);
 

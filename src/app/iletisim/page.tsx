@@ -6,7 +6,7 @@ import { company, offices } from "@/data/company";
 export const metadata: Metadata = {
   title: "İletişim",
   description:
-    "Havadan haritalama, LiDAR tarama ve 3B modelleme talepleriniz için bize ulaşın. İzmir merkez, Çanakkale şube; Türkiye geneli saha operasyonu.",
+    "Havadan haritalama, LiDAR tarama ve 3B modelleme talepleriniz için bize ulaşın. İzmir ve Çanakkale ofisleri, Türkiye geneli saha operasyonu.",
   alternates: { canonical: "/iletisim" },
 };
 
@@ -58,11 +58,8 @@ export default function ContactPage() {
             </div>
             {offices.map((office) => (
               <div key={office.id}>
-                <dt className="flex items-baseline gap-2">
+                <dt>
                   <span className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-brand">
-                    {office.kind}
-                  </span>
-                  <span className="text-[0.625rem] font-medium uppercase tracking-[0.14em] text-steel">
                     {office.city}
                   </span>
                 </dt>

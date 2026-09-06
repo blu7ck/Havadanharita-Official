@@ -47,10 +47,7 @@ export function ContactBeat() {
           <dl className="mt-7 grid gap-5 sm:grid-cols-2">
             {offices.map((office) => (
               <div key={office.id}>
-                <dt className="flex items-baseline gap-2">
-                  <span className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-frost/70">
-                    {office.kind}
-                  </span>
+                <dt>
                   <span className="text-[0.8125rem] font-medium text-paper">{office.city}</span>
                 </dt>
                 <dd className="mt-1 text-[0.8125rem] leading-relaxed text-smoke">{office.address}</dd>

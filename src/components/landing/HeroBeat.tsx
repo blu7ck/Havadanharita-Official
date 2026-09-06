@@ -168,10 +168,13 @@ function PartnerNote({ note, linkLabel }: { note: string; linkLabel: string }) {
         />
       </a>{" "}
       {note}{" "}
+      {/* not-italic: cumlenin tamami italik, baglanti degil - italik
+          burada CartaX cumlesini yan not olarak isaretliyor, eylem
+          cagrisini degil. */}
       <Link
         href="/hizmetler/yazilim"
         data-lidar-target
-        className="whitespace-nowrap text-brand transition-colors hover:text-brand-bright
+        className="whitespace-nowrap not-italic text-brand transition-colors hover:text-brand-bright
                    outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         {linkLabel} <span aria-hidden="true">→</span>
@@ -228,7 +231,7 @@ function PartnerStrip() {
                 {slot.kind === "logo" ? (
                   <PartnerLogo partner={slot.partner} live={copy === 0} />
                 ) : (
-                  <EmptySlot index={slot.index} />
+                  <EmptySlot index={slot.index} live={copy === 0} />
                 )}
               </li>
             ))}
@@ -242,6 +245,17 @@ function PartnerStrip() {
 const SLOT_BOX =
   "flex h-12 items-center justify-center rounded-lg border bg-black/65 px-3 backdrop-blur-md";
 
+/**
+ * IKI KOPYA DA BAGLANTI.
+ *
+ * Onceki halinde ikinci kopya duz `<span>` idi. Serit surekli aktigi
+ * icin ekranda gordugun logo yarı yarıya ikinci kopya oluyordu ve
+ * tıklama hiçbir şey yapmıyordu - "markalar tiklanmiyor" sikayetinin
+ * sebebi buydu. Simdi ikisi de `<Link>`; ikinci kopya erisilebilirlik
+ * agacindan zaten cikarilmis (li uzerinde aria-hidden), ustune
+ * `tabIndex={-1}` ile sekme sirasindan da cikariliyor - gizli bir ogeye
+ * klavyeyle odaklanmak erisilebilirlik hatasi olurdu.
+ */
 function PartnerLogo({
   partner,
   live,
@@ -249,40 +263,43 @@ function PartnerLogo({
   partner: (typeof featuredPartners)[number];
   live: boolean;
 }) {
-  const image = (
-    <Image
-      src={partner.logo.src}
-      alt={live ? partner.name : ""}
-      width={partner.logo.width}
-      height={partner.logo.height}
-      className="max-h-6 w-auto object-contain"
-    />
-  );
-
-  if (!live) {
-    return <span className={`${SLOT_BOX} border-ash/60`}>{image}</span>;
-  }
-
   return (
     <Link
       href={`/referanslar#${partner.id}`}
       data-lidar-target
-      aria-label={`${partner.name} — ${partner.role}`}
+      tabIndex={live ? undefined : -1}
+      aria-label={live ? `${partner.name} — ${partner.role}` : undefined}
       className={`${SLOT_BOX} border-ash/60 transition-colors hover:border-brand/50 hover:bg-black/85
                   outline-none focus-visible:ring-2 focus-visible:ring-brand`}
     >
-      {image}
+      <Image
+        src={partner.logo.src}
+        alt={live ? partner.name : ""}
+        width={partner.logo.width}
+        height={partner.logo.height}
+        className="max-h-6 w-auto object-contain"
+      />
     </Link>
   );
 }
 
-/* YER TUTUCU: musteri logolari geldikce dolacak */
-function EmptySlot({ index }: { index: number }) {
+/* YER TUTUCU: musteri logolari geldikce dolacak.
+   Bunlar da referans sayfasina gidiyor - serit tek bir tiklanabilir
+   birim gibi davraniyor; ziyaretci dolu mu bos mu kutuya denk geldigini
+   hesaplamak zorunda kalmiyor. */
+function EmptySlot({ index, live }: { index: number; live: boolean }) {
   return (
-    <span className={`${SLOT_BOX} border-ash/40 bg-black/45`}>
+    <Link
+      href="/referanslar"
+      data-lidar-target
+      tabIndex={live ? undefined : -1}
+      aria-label={live ? "Referanslar" : undefined}
+      className={`${SLOT_BOX} border-ash/40 bg-black/45 transition-colors hover:border-brand/40 hover:bg-black/70
+                  outline-none focus-visible:ring-2 focus-visible:ring-brand`}
+    >
       <span className="telemetry text-[0.625rem] text-steel">
         REF·{String(featuredPartners.length + index + 1).padStart(2, "0")}
       </span>
-    </span>
+    </Link>
   );
 }
