@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { ServiceFrame } from "@/components/services/ServiceFrame";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { orgRef, organizationNode } from "@/lib/structured-data";
+import { orgRef, organizationNode, partnerNodes } from "@/lib/structured-data";
+import { partnersForService, type Partner } from "@/data/partners";
 import type { Service } from "@/data/service-types";
 import type { City } from "@/data/city-types";
 import { getServices, getServiceBySlug } from "@/lib/content/services";
@@ -70,6 +72,9 @@ export default async function ServiceDetailPage({
   /* Bu yontemin gectigi sahalar - harita verisiyle ayni kaynaktan. */
   const relatedCities = cities.filter((c) => c.projects.some((p) => p.serviceSlug === service.slug));
 
+  /* Bu hizmete bagli is ortaklari - veride tanimli (bkz. data/partners.ts). */
+  const partners = partnersForService(service.slug);
+
   return (
     <>
       <JsonLd
@@ -95,6 +100,7 @@ export default async function ServiceDetailPage({
               },
             },
             organizationNode(),
+            ...partners.flatMap(partnerNodes),
             {
               "@type": "FAQPage",
               "@id": `${SITE_URL}/hizmetler/${service.slug}#faq`,
@@ -173,6 +179,8 @@ export default async function ServiceDetailPage({
         <Faq items={service.faq} title={service.title} />
 
         {relatedCities.length > 0 && <RelatedFields cities={relatedCities} />}
+
+        {partners.length > 0 && <ServicePartners list={partners} />}
 
         <ServiceNav prev={prev} next={next} />
       </PageShell>
@@ -366,6 +374,78 @@ function RelatedFields({ cities: list }: { cities: City[] }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/**
+ * Bu hizmetin is ortagi.
+ *
+ * Yalnizca veride bagli ortak varsa ciziliyor (bkz. data/partners.ts
+ * `serviceSlug`). Slug'a gore ozel durum yazilmadi - iliski veride
+ * duruyor, yarin baska bir hizmete baska bir ortak baglanabilir.
+ *
+ * Baglantilar `nofollow` TASIMIYOR ve tasimamali: bunlar para karsiligi
+ * degil, gercekten calisilan bir firmanin ve o isbirliginde kullanilan
+ * urunun adresi. Sayfanin metni zaten bastan sona bu urunu anlatiyor;
+ * adresini vermemek okuyucuyu eksik birakiyordu.
+ */
+function ServicePartners({ list }: { list: Partner[] }) {
+  return (
+    <section className="mt-16 border-t border-ash/60 pt-12">
+      <SectionHeading>Bu hizmetin iş ortağı</SectionHeading>
+
+      <div className="mt-6 flex flex-col gap-4">
+        {list.map((p) => (
+          <div key={p.id} className="rounded-2xl border border-ash/70 bg-carbon/60 p-6">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Image
+                src={p.logo.src}
+                alt={p.name}
+                width={p.logo.width}
+                height={p.logo.height}
+                className="h-7 w-auto object-contain"
+              />
+              {p.website && (
+                <a
+                  href={p.website}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lidar-target
+                  className="text-[0.8125rem] text-brand transition-colors hover:text-brand-bright
+                             outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  {p.website.replace(/^https?:\/\//, "")} <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+
+            <p className="mt-4 text-[0.9375rem] leading-relaxed text-mist">{p.role}</p>
+
+            {p.product && (
+              <div className="mt-5 border-t border-ash/60 pt-5">
+                <span className="tech-label block">{p.product.name}</span>
+                <p className="mt-2 text-[0.875rem] leading-relaxed text-smoke">
+                  {p.product.description}
+                </p>
+                <a
+                  href={p.product.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  data-lidar-target
+                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-cartax/50 px-5 py-2.5
+                             font-display text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-cartax
+                             transition-colors hover:bg-cartax hover:text-void
+                             outline-none focus-visible:ring-2 focus-visible:ring-cartax"
+                >
+                  {p.product.name}&apos;i inceleyin
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

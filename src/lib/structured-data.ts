@@ -127,6 +127,55 @@ export function contactGraph() {
 }
 
 /**
+ * Is ortagi ve urunu.
+ *
+ * Iki dugum: ortagin kendisi (`Organization`) ve isbirliginde kullanilan
+ * urun (`SoftwareApplication`). Urunun `publisher`i ortaga baglaniyor,
+ * boylece arama motoru "bu yazilimi su firma yapiyor, Havadan Harita da
+ * onu kullaniyor" iliskisini kuruyor.
+ *
+ * `sameAs` ortagin kendi adresi: varligi dogru siteyle eslestiriyor.
+ * Uydurma bir baglanti degil - gercekten calisilan bir firma ve
+ * /referanslar sayfasinda ayrica aciklaniyor.
+ */
+export function partnerNodes(p: {
+  id: string;
+  name: string;
+  website?: string;
+  role: string;
+  product?: { name: string; url: string; description: string };
+}) {
+  const ortakId = `${SITE_URL}/#ortak-${p.id}`;
+  const dugumler: Record<string, unknown>[] = [
+    {
+      "@type": "Organization",
+      "@id": ortakId,
+      name: p.name,
+      description: p.role,
+      ...(p.website ? { url: p.website, sameAs: [p.website] } : {}),
+    },
+  ];
+
+  if (p.product) {
+    dugumler.push({
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#urun-${p.id}`,
+      name: p.product.name,
+      description: p.product.description,
+      url: p.product.url,
+      sameAs: [p.product.url],
+      applicationCategory: "BusinessApplication",
+      /* Tarayicidan calisiyor; kurulum gerektirmemesi urunun tanimlayici
+         ozelligi ve ziyaretcinin sordugu ilk sey. */
+      operatingSystem: "Web",
+      publisher: { "@id": ortakId },
+    });
+  }
+
+  return dugumler;
+}
+
+/**
  * Liste sayfalari icin `ItemList`.
  *
  * Sayfadaki baglantilarin bir SIRALI KOLEKSIYON oldugunu soyluyor.

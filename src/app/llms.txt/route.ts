@@ -2,6 +2,7 @@ import { getServices } from "@/lib/content/services";
 import { getRoutableProjects } from "@/lib/content/projects";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { company, offices } from "@/data/company";
+import { partners } from "@/data/partners";
 
 /**
  * /llms.txt — uretken arama motorlari ve dil modelleri icin site haritasi.
@@ -75,6 +76,22 @@ export async function GET() {
   lines.push(`- [İletişim](${absoluteUrl("/iletisim")}): ${company.email} · ${company.phone.display}`);
   lines.push(`- [Çerez politikası](${absoluteUrl("/cerez-politikasi")}): Sitede kullanılan çerezler.`);
   lines.push("");
+
+  /* Is ortakligi: uretken arama motorlarinin alinti yapabilecegi bicimde,
+     tek cumlelik ve dogrulanabilir. Verinin nasil goruntulendigi
+     ziyaretcinin sordugu ilk sorulardan biri ve cevabi bir urun adi. */
+  for (const p of partners) {
+    if (!p.product) continue;
+    lines.push("## İş ortaklığı");
+    lines.push("");
+    lines.push(`- **${p.name}** (${p.website}): ${p.role}`);
+    lines.push(`- **${p.product.name}** (${p.product.url}): ${p.product.description}`);
+    lines.push(
+      `- Havadan Harita'nın ürettiği ortofoto, nokta bulutu ve üç boyutlu modeller ${p.product.name} üzerinden tarayıcıdan görüntülenebiliyor; kurulum, lisans veya indirme gerekmiyor. Proje sayfalarının bir bölümünde görüntüleyici doğrudan gömülüdür.`
+    );
+    lines.push("");
+    break;
+  }
 
   lines.push("## Notlar");
   lines.push("");
