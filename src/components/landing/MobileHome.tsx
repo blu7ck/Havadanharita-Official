@@ -93,6 +93,12 @@ export function MobileHome() {
           </div>
         </section>
 
+        {/* Serit dugmelerin hemen altinda, ACILAN BOLUMDEN ONCE duruyor:
+            aksi halde bir bolum acildiginda serit asagi itiliyor ve
+            ekranin sabit kalmasi gereken ust yarisi her tiklamada
+            yerinden oynuyordu. Acilan icerik seridin altina yaziliyor. */}
+        <PartnerStrip className="mt-10" />
+
         {/* --- Acilan bolum --- */}
         {open === "hakkimizda" && (
           <Panel id="hakkimizda" eyebrow={landing.aboutEyebrow}>
@@ -101,6 +107,16 @@ export function MobileHome() {
               <span className="text-brand"> {landing.aboutHeadingAccent}</span>
             </h2>
             <p className="mt-4 text-[0.9375rem] leading-relaxed text-smoke">{landing.aboutBody}</p>
+
+            {/* Surec burada: "nasil calisiyoruz" firmayi anlatan bir
+                bilgi, ayri bir bolum olarak ekranin altinda durdugunda
+                hangi baglama ait oldugu belirsizdi. */}
+            {landing.heroSteps.length > 0 && (
+              <div className="mt-8 border-t border-ash/60 pt-6">
+                <span className="tech-label block">Nasıl çalışıyoruz</span>
+                <ProcessRow steps={landing.heroSteps} />
+              </div>
+            )}
           </Panel>
         )}
 
@@ -121,16 +137,6 @@ export function MobileHome() {
             <ProjectList cities={cities} services={services} />
             <PanelLink href="/projeler">Tüm projeler</PanelLink>
           </Panel>
-        )}
-
-        <PartnerStrip className="mt-10" />
-
-        {/* --- Surec: uctan uca olcek, yalnizca basliklar --- */}
-        {landing.heroSteps.length > 0 && (
-          <section className="mt-14 px-6">
-            <span className="tech-label block">Nasıl çalışıyoruz</span>
-            <ProcessRow steps={landing.heroSteps} />
-          </section>
         )}
 
         {/* --- Is birligi (CartaX) --- */}
