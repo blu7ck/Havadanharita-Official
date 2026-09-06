@@ -51,6 +51,17 @@ export const metadata: Metadata = {
     description:
       "İnsansız hava araçlarıyla yüksek hassasiyetli haritalama ve 3B modelleme hizmetleri.",
   },
+  /* Kart tipi acikca "buyuk gorsel": varsayilan `summary` kucuk bir
+     kare kirpiyor ve 1200x630'luk paylasim gorselinin ortasindan bir
+     parca gosteriyor. Gorselin kendisi ayrica yazilmiyor - Next
+     src/app/opengraph-image.png dosyasini hem og:image hem twitter:image
+     olarak basiyor (bkz. scripts/marka-gorselleri.mjs). */
+  twitter: {
+    card: "summary_large_image",
+    title: "Havadan Harita | Drone ile Haritalama, Fotogrametri ve LiDAR",
+    description:
+      "İnsansız hava araçlarıyla yüksek hassasiyetli haritalama ve 3B modelleme hizmetleri.",
+  },
   robots: { index: true, follow: true },
 };
 
