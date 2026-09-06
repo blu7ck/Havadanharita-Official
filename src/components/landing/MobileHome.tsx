@@ -108,15 +108,40 @@ export function MobileHome() {
             </h2>
             <p className="mt-4 text-[0.9375rem] leading-relaxed text-smoke">{landing.aboutBody}</p>
 
-            {/* Surec burada: "nasil calisiyoruz" firmayi anlatan bir
-                bilgi, ayri bir bolum olarak ekranin altinda durdugunda
-                hangi baglama ait oldugu belirsizdi. */}
+            {/* Surec ve CartaX satiri burada: ikisi de "nasil calisiyoruz"
+                sorusunun cevabi - biri sahadaki adimlari, oteki teslim
+                edilen veriye nasil eristigini anlatiyor. Ekranin altinda
+                ayri bolumler olarak durduklarinda hangi baglama ait
+                olduklari belirsizdi, ustelik CartaX satiri tek basina
+                kalmisti. */}
             {landing.heroSteps.length > 0 && (
               <div className="mt-8 border-t border-ash/60 pt-6">
                 <span className="tech-label block">Nasıl çalışıyoruz</span>
                 <ProcessRow steps={landing.heroSteps} />
               </div>
             )}
+
+            <p className="mt-8 text-[0.875rem] italic leading-relaxed text-mist">
+              <a
+                href="https://cartax.fixurelabs.dev"
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="CartaX — yeni sekmede açılır"
+                className="inline-block rounded align-[-0.2em] transition-opacity hover:opacity-75
+                           outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <Image
+                  src="/brand/cartax-logo-signature.png"
+                  alt="CartaX"
+                  width={1016}
+                  height={300}
+                  className="block h-[1.15em] w-auto"
+                />
+              </a>{" "}
+              {landing.partnerNote}
+            </p>
+
+            <PanelLink href="/hizmetler/yazilim">{landing.partnerLinkLabel}</PanelLink>
           </Panel>
         )}
 
@@ -139,30 +164,6 @@ export function MobileHome() {
           </Panel>
         )}
 
-        {/* --- Is birligi (CartaX) --- */}
-        <section className="mt-10 px-6">
-          <p className="text-[0.875rem] italic leading-relaxed text-mist">
-            <a
-              href="https://cartax.fixurelabs.dev"
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="CartaX — yeni sekmede açılır"
-              className="inline-block rounded align-[-0.2em] transition-opacity hover:opacity-75
-                         outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              <Image
-                src="/brand/cartax-logo-signature.png"
-                alt="CartaX"
-                width={1016}
-                height={300}
-                className="block h-[1.15em] w-auto"
-              />
-            </a>{" "}
-            {landing.partnerNote}
-          </p>
-
-          <PanelLink href="/hizmetler/yazilim">{landing.partnerLinkLabel}</PanelLink>
-        </section>
       </main>
 
       <SiteFooter />
