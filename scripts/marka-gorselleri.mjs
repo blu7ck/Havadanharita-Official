@@ -7,13 +7,25 @@
  * gorsellerin turevleri. Kaynak degistiginde "hangisi neydi" diye
  * ugrasmak yerine komut tekrar calistiriliyor.
  *
- * Uretilenler - Next dosya kuralina gore yerlestiriliyor, ayrica metadata
- * yazmaya gerek yok; framework <link> ve <meta> etiketlerini kendisi
- * basiyor:
+ * Uretilenler:
  *
- *   src/app/icon.png            512x512   tarayici sekmesi / yer imi
- *   src/app/apple-icon.png      180x180   iOS ana ekran
+ *   public/favicon.ico          16+32+48  arama sonucu, sekme, eski araclar
+ *   public/icon-512.png         512x512   yuksek yogunluklu ekranlar
+ *   public/apple-touch-icon.png 180x180   iOS ana ekran
  *   src/app/opengraph-image.png 1200x630  WhatsApp, LinkedIn, X onizlemesi
+ *
+ * IKONLAR NEDEN public/ ALTINDA, src/app/ ALTINDA DEGIL:
+ *
+ * Next'in dosya kurali (src/app/icon.png) adrese icerik hash'i ekliyor:
+ * /icon.png?icon.452lpgtn2v79z.png - ve dosya her degistiginde hash de
+ * degisiyor. Google'in favicon dokumani "favicon URL'si kararli olmali,
+ * sik degistirme" diyor; degisen bir adres arama sonucundaki ikonun hic
+ * oturmamasina yol aciyordu. public/ altindaki dosyalar sabit adresle
+ * servis ediliyor, etiketler de layout.tsx'te elle veriliyor.
+ *
+ * Paylasim gorseli src/app'te KALIYOR: onun adresi yalnizca kazima
+ * aninda okunuyor, kararliligi bir sey degistirmiyor ve Next'in
+ * uretilen og:image etiketi boyutu da kendisi yaziyor.
  *
  * IKI FARKLI KAYNAK var:
  *
@@ -26,7 +38,7 @@
  *   gostermek.
  */
 import sharp from "sharp";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 const IKON_KAYNAK = "public/favicon.png";
 const KILIT_KAYNAK = "public/logo/havadanharita.PNG";
@@ -93,9 +105,65 @@ async function ikon(hedef, boyut) {
   console.log("yazıldı:", hedef, boyut + "x" + boyut);
 }
 
+await mkdir("public", { recursive: true });
 await mkdir("src/app", { recursive: true });
-await ikon("src/app/icon.png", 512);
-await ikon("src/app/apple-icon.png", 180);
+
+await ikon("public/icon-512.png", 512);
+await ikon("public/apple-touch-icon.png", 180);
+
+/* --- favicon.ico --- */
+/**
+ * ICO uc boyutu birlikte tasiyor (16/32/48). Tarayici ve arama motoru
+ * hangi olcekte cizecekse onu seciyor; tek bir buyuk PNG'yi kucultmek
+ * 16px'te bulanik bir leke birakiyordu.
+ *
+ * sharp ICO yazamiyor, bicim de basit oldugu icin elle kuruluyor:
+ * 6 baytlik baslik, her goruntu icin 16 baytlik dizin girdisi, ardindan
+ * goruntu verileri. Girdilerin icine PNG gomuluyor - Vista sonrasi
+ * Windows, butun tarayicilar ve Google bunu okuyor.
+ */
+const ICO_BOYUTLARI = [16, 32, 48];
+
+async function faviconIco(hedef) {
+  const pngler = [];
+  for (const boyut of ICO_BOYUTLARI) {
+    const ic = Math.round(boyut * (1 - IKON_KENAR * 2));
+    const katman = await sharp(rozet)
+      .resize({ width: ic, height: ic, fit: "inside" })
+      .toBuffer();
+    pngler.push(
+      await sharp({ create: { width: boyut, height: boyut, channels: 4, background: SIYAH } })
+        .composite([{ input: katman, gravity: "centre" }])
+        .png()
+        .toBuffer()
+    );
+  }
+
+  const baslik = Buffer.alloc(6);
+  baslik.writeUInt16LE(0, 0); // ayrilmis
+  baslik.writeUInt16LE(1, 2); // tur: 1 = ikon
+  baslik.writeUInt16LE(ICO_BOYUTLARI.length, 4);
+
+  const dizin = Buffer.alloc(16 * ICO_BOYUTLARI.length);
+  let konum = baslik.length + dizin.length;
+  ICO_BOYUTLARI.forEach((boyut, i) => {
+    const o = i * 16;
+    dizin.writeUInt8(boyut, o);      // genislik (256 icin 0)
+    dizin.writeUInt8(boyut, o + 1);  // yukseklik
+    dizin.writeUInt8(0, o + 2);      // palet rengi yok
+    dizin.writeUInt8(0, o + 3);      // ayrilmis
+    dizin.writeUInt16LE(1, o + 4);   // renk duzlemi
+    dizin.writeUInt16LE(32, o + 6);  // piksel basina bit
+    dizin.writeUInt32LE(pngler[i].length, o + 8);
+    dizin.writeUInt32LE(konum, o + 12);
+    konum += pngler[i].length;
+  });
+
+  await writeFile(hedef, Buffer.concat([baslik, dizin, ...pngler]));
+  console.log("yazıldı:", hedef, ICO_BOYUTLARI.join("+") + " px");
+}
+
+await faviconIco("public/favicon.ico");
 
 /* --- paylasim gorseli --- */
 

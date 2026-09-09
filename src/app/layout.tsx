@@ -45,6 +45,30 @@ export const metadata: Metadata = {
     "3B modelleme",
     "insansız hava aracı",
   ],
+  /**
+   * IKONLAR ELLE TANIMLI, Next dosya kurali (app/icon.png) KULLANILMIYOR.
+   *
+   * O kural adrese icerik hash'i ekliyor - /icon.png?icon.452lpg... - ve
+   * dosya her degistiginde hash de degisiyor. Google'in favicon dokumani
+   * "favicon URL'si kararli olmali, sik degistirme" diyor; ikon birkac kez
+   * guncellenince adres de degisti ve arama sonucunda hicbir zaman
+   * oturmadi. Buradaki adresler public/ altindan sabit servis ediliyor,
+   * bir daha degismeyecek.
+   *
+   * `/favicon.ico` ayrica listeleniyor: kok dizindeki bu ad hala pek cok
+   * tarayici, besleme okuyucu ve arac tarafindan dogrudan isteniyor -
+   * onceden 404 donuyordu. Uc olcuyu birlikte tasiyor (16/32/48), boylece
+   * 16px'te tek bir buyuk PNG'nin kucultulmus bulanik hali cikmiyor.
+   * Dosyalar scripts/marka-gorselleri.mjs ile uretiliyor.
+   */
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
   /* PAYLASIM KARTI metinleri arama sonucununkinden AYRI.
      Yukaridaki `title` ve `description` arama motoru icin yazildi -
      anahtar kelime tasiyorlar ve uzunlar. WhatsApp veya LinkedIn'de
