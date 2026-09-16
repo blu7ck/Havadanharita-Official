@@ -15,6 +15,18 @@ const supabaseHost = (() => {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /* Sitede karsiligi olmayan adresler (FTP ile eski hostinge yuklenen
+     /BODRUM/..., /catab360/... gibi klasorler) 404 yerine eski hostingden
+     getiriliyor. `fallback` sayfalar, dinamik rotalar ve public dosyalar
+     kontrol edildikten SONRA devreye girer; sitenin kendi sayfalari
+     etkilenmez. Ayrinti: src/app/eski-hosting/[...path]/route.ts */
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [{ source: "/:path*", destination: "/eski-hosting/:path*" }],
+    };
+  },
   experimental: {
     optimizePackageImports: ["@react-three/drei", "three"],
   },
