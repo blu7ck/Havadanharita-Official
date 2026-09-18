@@ -22,6 +22,6 @@ import { CartaXEmbed } from "@/components/cartax/CartaXEmbed";
 ```
 
 - `share` boş/geçersizse bileşen hiçbir şey çizmez; kart düzeni bozulmaz.
-- Ortam değişkeni `NEXT_PUBLIC_CARTAX_ORIGIN` yalnız test ortamı için (varsayılan `https://cartax.fixurelabs.dev`).
+- Ortam değişkeni `NEXT_PUBLIC_CARTAX_ORIGIN` yalnız test ortamı için (varsayılan `https://cartax.world`).
 - Görüntüleyici tam ekran ve konum izni ister (`allow="fullscreen; geolocation"`); iframe içinde çerez/oturum yoktur.
 - Alt satırdaki "CartaX ile görüntüleyin" bağlantısı hizmet şartının parçasıdır; kaldırılmamalı.

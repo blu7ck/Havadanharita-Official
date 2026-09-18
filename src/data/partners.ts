@@ -45,7 +45,7 @@ export const partners: Partner[] = [
     serviceSlug: "yazilim",
     product: {
       name: "CartaX",
-      url: "https://cartax.fixurelabs.dev",
+      url: "https://cartax.world",
       description:
         "Coğrafi veri görüntüleme platformu: ortofoto, nokta bulutu ve üç boyutlu modeller tarayıcıdan açılıyor; kurulum, lisans ve indirme gerekmiyor.",
     },

@@ -39,7 +39,7 @@ RLS kuralları korur. **`SUPABASE_SERVICE_ROLE_KEY` bu projede kullanılmıyor v
 tanımlanmamalı**; RLS'i tamamen atladığı için kullanılmayan bir yetki anahtarını
 ortamda tutmak gereksiz risk.
 
-Opsiyonel: `NEXT_PUBLIC_CARTAX_ORIGIN` (varsayılan `https://cartax.fixurelabs.dev`).
+Opsiyonel: `NEXT_PUBLIC_CARTAX_ORIGIN` (varsayılan `https://cartax.world`).
 
 ---
 

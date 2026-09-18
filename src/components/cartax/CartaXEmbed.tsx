@@ -14,15 +14,15 @@
  * yalnızca origin'i (https://havadanharita.com) taşımasını garanti eder.
  */
 
-const CARTAX_ORIGIN = process.env.NEXT_PUBLIC_CARTAX_ORIGIN ?? "https://cartax.fixurelabs.dev";
+const CARTAX_ORIGIN = process.env.NEXT_PUBLIC_CARTAX_ORIGIN ?? "https://cartax.world";
 
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 /**
  * Panelden gelen metinden paylaşım kimliğini çıkarır. Kabul edilen biçimler:
  *   - "3f2a…-…" (çıplak UUID)
- *   - "https://cartax.fixurelabs.dev/share?share_id=…" (paylaşım linki)
- *   - "https://cartax.fixurelabs.dev/embed?share_id=…" (gömme adresi)
+ *   - "https://cartax.world/share?share_id=…" (paylaşım linki)
+ *   - "https://cartax.world/embed?share_id=…" (gömme adresi)
  *   - CartaX'in ürettiği tam `<iframe … src="…embed?share_id=…">` kodu
  * Geçersizse null döner; bileşen hiçbir şey çizmez.
  */

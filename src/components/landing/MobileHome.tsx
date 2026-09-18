@@ -126,7 +126,7 @@ export function MobileHome() {
 
             <p className="mt-8 text-[0.875rem] italic leading-relaxed text-mist">
               <a
-                href="https://cartax.fixurelabs.dev"
+                href="https://cartax.world"
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label="CartaX — yeni sekmede açılır"

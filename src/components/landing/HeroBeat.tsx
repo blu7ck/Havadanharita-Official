@@ -134,7 +134,7 @@ function ProcessScale({ steps }: { steps: LandingStep[] }) {
  * kendi harfleriyle yaziliyor. Isaret `em` biriminde olculendigi icin
  * metinle birlikte buyuyup kuculuyor ve satir icinde oturuyor.
  *
- * Isaret cartax.fixurelabs.dev adresine baglaniyor (yeni sekme).
+ * Isaret cartax.world adresine baglaniyor (yeni sekme).
  * "Fixurelabs" bu cumlede gecmiyor; referans seridinde zaten kendi
  * logosuyla duruyor ve /hizmetler/yazilim sayfasinda duz metin olarak
  * anlatiliyor - burada tekrar etmenin bir kazanci yok.
@@ -146,7 +146,7 @@ function PartnerNote({ note, linkLabel }: { note: string; linkLabel: string }) {
   return (
     <p className="mt-5 text-center text-[0.875rem] italic leading-relaxed text-mist">
       <a
-        href="https://cartax.fixurelabs.dev"
+        href="https://cartax.world"
         target="_blank"
         rel="noreferrer noopener"
         data-lidar-target
