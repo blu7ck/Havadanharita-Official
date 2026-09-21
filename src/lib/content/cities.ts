@@ -3,6 +3,7 @@ import type { City, Project, ProjectMedia } from "@/data/city-types";
 import { cities as seedCities } from "@/data/cities";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createPublicClient } from "@/lib/supabase/public";
+import { parseCartaXShareId } from "@/components/cartax/CartaXEmbed";
 
 /**
  * Saha ve proje okuma katmani.
@@ -86,7 +87,11 @@ function rowToCity(row: CityRow): City {
       year: p.year ?? null,
       area: p.area ?? "",
       media: asMedia(p.media),
-      cartaxShare: p.cartax_share?.trim() || undefined,
+      /* Yeni kayitlar zaten yalnizca kimlik tutuyor (bkz. sahalar/actions.ts);
+         eski kayitlarda ham gomme kodu olabilir. Burada da kimlige
+         indirgeniyor ki o metin sayfa verisine ve HTML kaynagina hic
+         girmesin. */
+      cartaxShare: parseCartaXShareId(p.cartax_share) ?? undefined,
     }));
 
   return {

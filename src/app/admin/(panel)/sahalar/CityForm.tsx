@@ -417,6 +417,9 @@ function ProjectRow({
  * kimlik; UUID'yi CartaXEmbed bileseni kendisi cikariyor ve adresi her
  * zaman CartaX kokunden kuruyor. Bu yuzden burada bicim dayatmiyoruz;
  * dogrulamayi kullanicinin sirtina yuklemek gereksiz surtunme olurdu.
+ *
+ * Kaydederken sunucu eylemi metinden kimligi cikarip YALNIZCA onu yaziyor
+ * (bkz. sahalar/actions.ts); alan bir dahaki acilista kisalmis gorunur.
  */
 function CartaXField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const hasValue = value.trim().length > 0;

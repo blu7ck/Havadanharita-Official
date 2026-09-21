@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { createSessionClient } from "@/lib/supabase/server";
 import { CITIES_TAG } from "@/lib/content/cities";
+import { parseCartaXShareId } from "@/components/cartax/CartaXEmbed";
 import type { CityDraft } from "@/lib/content/city-draft";
 import { cities as seedCities } from "@/data/cities";
 
@@ -153,6 +154,17 @@ export async function saveCity(draft: CityDraft): Promise<ActionResult> {
   }
 
   for (const [index, p] of draft.projects.entries()) {
+    /* Bos birakilabilir; dolu ama kimlik cikmiyorsa kaydi sessizce
+       dusurmek yerine yoneticiye soyluyoruz - yanlis yapistirilmis bir
+       kod sessizce kaybolursa gorutuleyicinin neden cikmadigi anlasilmaz. */
+    const cartaxShareId = p.cartaxShare.trim() ? parseCartaXShareId(p.cartaxShare) : null;
+    if (p.cartaxShare.trim() && !cartaxShareId) {
+      return {
+        ok: false,
+        error: `"${p.title.trim() || "Adsiz proje"}" icin CartaX paylasim kimligi okunamadi. CartaX'teki "Gom" sekmesinden aldiginiz kodu ya da paylasim kimligini yapistirin.`,
+      };
+    }
+
     const row = {
       city_id: cityId,
       service_id: p.serviceId,
@@ -173,9 +185,11 @@ export async function saveCity(draft: CityDraft): Promise<ActionResult> {
             alt: p.media.alt.trim(),
           }
         : null,
-      /* Serbest metin: link, gomme kodu ya da ciplak kimlik olabilir.
-         Kimligi CartaXEmbed cikariyor, dogrulama orada. */
-      cartax_share: p.cartaxShare.trim() || null,
+      /* Yonetici link, tam <iframe> kodu ya da ciplak kimlik yapistirabilir;
+         veritabanina YALNIZCA paylasim kimligi yaziliyor. Ham kod saklanirsa
+         sayfa verisiyle birlikte HTML kaynagina da giriyor ve orada eskimis
+         bir adres olarak duruyor (CartaX alan adi degisince yasandi). */
+      cartax_share: cartaxShareId,
       sort_order: (index + 1) * 10,
       published: p.published,
     };
