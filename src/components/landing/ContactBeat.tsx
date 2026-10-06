@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BeatLayer } from "./BeatLayer";
 import { BEATS } from "@/lib/timeline";
 import { company, offices } from "@/data/company";
-import { LinkedInLink } from "@/components/brand/LinkedInLink";
+import { SocialLinks } from "@/components/brand/SocialLinks";
 import { useLandingContent } from "./LandingContent";
 
 /**
@@ -73,7 +73,7 @@ export function ContactBeat() {
             >
               {company.email}
             </a>
-            <LinkedInLink />
+            <SocialLinks />
           </div>
 
           <Link

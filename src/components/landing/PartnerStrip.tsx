@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PARTNER_SLOT_COUNT, type Partner } from "@/data/partners";
+import type { Partner } from "@/data/partners";
 
 /**
  * Referans seridi - kesintisiz yatay akis.
@@ -42,11 +42,7 @@ export function PartnerStrip({
   const featuredPartners = partners
     .filter((partner) => partner.featured)
     .sort((a, b) => a.order - b.order);
-  const emptySlots = Math.max(0, PARTNER_SLOT_COUNT - featuredPartners.length);
-  const slots: ({ kind: "logo"; partner: (typeof featuredPartners)[number] } | { kind: "slot"; index: number })[] = [
-    ...featuredPartners.map((partner) => ({ kind: "logo" as const, partner })),
-    ...Array.from({ length: emptySlots }, (_, index) => ({ kind: "slot" as const, index })),
-  ];
+  if (featuredPartners.length === 0) return null;
 
   return (
     <div
@@ -57,17 +53,13 @@ export function PartnerStrip({
       <ul className="marquee-track flex w-max gap-2">
         {[0, 1].map((copy) => (
           <Fragment key={copy}>
-            {slots.map((slot, i) => (
-              <li key={`${copy}-${i}`} className="w-36 shrink-0" aria-hidden={copy === 1 ? true : undefined}>
-                {slot.kind === "logo" ? (
-                  <PartnerLogo partner={slot.partner} live={copy === 0} />
-                ) : (
-                  <EmptySlot
-                    index={slot.index}
-                    total={featuredPartners.length}
-                    live={copy === 0}
-                  />
-                )}
+            {featuredPartners.map((partner) => (
+              <li
+                key={`${copy}-${partner.id}`}
+                className="w-36 shrink-0"
+                aria-hidden={copy === 1 ? true : undefined}
+              >
+                <PartnerLogo partner={partner} live={copy === 0} />
               </li>
             ))}
           </Fragment>
@@ -113,27 +105,6 @@ function PartnerLogo({
         height={partner.logo.height}
         className="max-h-6 w-auto object-contain"
       />
-    </Link>
-  );
-}
-
-/* YER TUTUCU: musteri logolari geldikce dolacak.
-   Bunlar da referans sayfasina gidiyor - serit tek bir tiklanabilir birim
-   gibi davraniyor; ziyaretci dolu mu bos mu kutuya denk geldigini
-   hesaplamak zorunda kalmiyor. */
-function EmptySlot({ index, total, live }: { index: number; total: number; live: boolean }) {
-  return (
-    <Link
-      href="/referanslar"
-      data-lidar-target
-      tabIndex={live ? undefined : -1}
-      aria-label={live ? "Referanslar" : undefined}
-      className={`${SLOT_BOX} border-ash/40 bg-black/45 transition-colors hover:border-brand/40 hover:bg-black/70
-                  outline-none focus-visible:ring-2 focus-visible:ring-brand`}
-    >
-      <span className="telemetry text-[0.625rem] text-steel">
-        REF·{String(total + index + 1).padStart(2, "0")}
-      </span>
     </Link>
   );
 }

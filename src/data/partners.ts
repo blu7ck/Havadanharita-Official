@@ -97,5 +97,3 @@ export function emptyPartnerDraft(): PartnerDraft {
 export function partnersForService(slug: string, all: Partner[]): Partner[] {
   return all.filter((p) => p.serviceSlug === slug).sort((a, b) => a.order - b.order);
 }
-
-export const PARTNER_SLOT_COUNT = 6;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LogoStacked } from "@/components/brand/Logo";
-import { LinkedInLink } from "@/components/brand/LinkedInLink";
+import { SocialLinks } from "@/components/brand/SocialLinks";
 import { SiteFooter } from "@/components/layout/PageShell";
 import { useServiceCatalog } from "@/components/services/ServiceCatalog";
 import { useCityCatalog } from "@/components/map/CityCatalog";
@@ -110,7 +110,7 @@ export function MobileHome({ partners }: { partners: Partner[] }) {
             </h2>
             <p className="mt-4 text-[0.9375rem] leading-relaxed text-smoke">{landing.aboutBody}</p>
 
-            <LinkedInLink className="mt-4" />
+            <SocialLinks className="mt-4" />
 
             {/* Surec ve CartaX satiri burada: ikisi de "nasil calisiyoruz"
                 sorusunun cevabi - biri sahadaki adimlari, oteki teslim

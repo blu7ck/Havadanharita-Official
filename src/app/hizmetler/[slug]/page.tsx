@@ -429,7 +429,13 @@ function ServicePartners({ list }: { list: Partner[] }) {
 
             {p.product && (
               <div className="mt-5 border-t border-ash/60 pt-5">
-                <span className="tech-label block">{p.product.name}</span>
+                <Image
+                  src="/brand/cartax-logo-signature.png"
+                  alt={p.product.name}
+                  width={1016}
+                  height={300}
+                  className="h-7 w-auto object-contain object-left"
+                />
                 <p className="mt-2 text-[0.875rem] leading-relaxed text-smoke">
                   {p.product.description}
                 </p>

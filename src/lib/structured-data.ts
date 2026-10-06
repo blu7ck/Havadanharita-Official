@@ -42,7 +42,7 @@ export function organizationNode() {
     telephone: company.phone.display,
     /* Dogrulanabilir baska bir profil: arama motoru varligi bu profille
        eslestirebiliyor. */
-    sameAs: [company.linkedin],
+    sameAs: [company.linkedin, company.instagram],
     areaServed: { "@type": "Country", name: "Türkiye" },
     address: offices.map((o) => ({
       "@type": "PostalAddress",
