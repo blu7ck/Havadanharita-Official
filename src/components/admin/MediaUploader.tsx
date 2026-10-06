@@ -25,18 +25,29 @@ export function MediaUploader({
   media,
   folder,
   onChange,
+  allowedKinds,
+  showAlt = true,
+  optional = true,
 }: {
   media: UploadMedia;
   /** Storage icindeki klasor: "sahalar/gaziantep" gibi */
   folder: string;
   onChange: (media: UploadMedia) => void;
+  allowedKinds?: readonly UploadMedia["kind"][];
+  showAlt?: boolean;
+  optional?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const kinds =
+    allowedKinds && allowedKinds.length > 0
+      ? allowedKinds
+      : (["image", "video"] as const);
+  const kind = kinds.includes(media.kind) ? media.kind : kinds[0];
 
   async function upload(file: File) {
-    const limit = LIMITS[media.kind];
+    const limit = LIMITS[kind];
     if (file.size > limit.bytes) {
       setError(`Dosya çok büyük. Sınır: ${limit.label}.`);
       return;
@@ -74,27 +85,28 @@ export function MediaUploader({
     <div className="rounded-lg border border-ash/50 bg-black/30 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-steel">
-          Görsel / video
+          {kinds.length === 1 ? (kind === "image" ? "Logo" : "Video") : "Görsel / video"}
         </span>
-        <span className="text-[0.6875rem] text-steel">opsiyonel</span>
+        {optional && <span className="text-[0.6875rem] text-steel">opsiyonel</span>}
 
         <div className="ml-auto flex items-center gap-1.5">
-          {(["image", "video"] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => onChange({ ...media, kind })}
-              aria-pressed={media.kind === kind}
-              className={`rounded px-2 py-1 text-[0.6875rem] transition-colors
-                          outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                            media.kind === kind
-                              ? "bg-brand/15 text-brand"
-                              : "text-steel hover:text-mist"
-                          }`}
-            >
-              {kind === "image" ? "Görsel" : "Video"}
-            </button>
-          ))}
+          {kinds.length > 1 &&
+            kinds.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => onChange({ ...media, kind: option })}
+                aria-pressed={media.kind === option}
+                className={`rounded px-2 py-1 text-[0.6875rem] transition-colors
+                            outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                              media.kind === option
+                                ? "bg-brand/15 text-brand"
+                                : "text-steel hover:text-mist"
+                            }`}
+              >
+                {option === "image" ? "Görsel" : "Video"}
+              </button>
+            ))}
         </div>
       </div>
 
@@ -124,7 +136,7 @@ export function MediaUploader({
           <input
             ref={input}
             type="file"
-            accept={LIMITS[media.kind].accept}
+            accept={LIMITS[kind].accept}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -155,10 +167,10 @@ export function MediaUploader({
                 Kaldır
               </button>
             )}
-            <span className="text-[0.6875rem] text-steel">en fazla {LIMITS[media.kind].label}</span>
+            <span className="text-[0.6875rem] text-steel">en fazla {LIMITS[kind].label}</span>
           </div>
 
-          {hasMedia && (
+          {hasMedia && showAlt && (
             <input
               value={media.alt}
               onChange={(e) => onChange({ ...media, alt: e.target.value })}

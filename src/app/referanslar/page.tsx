@@ -5,19 +5,18 @@ import { organizationNode, partnerNodes } from "@/lib/structured-data";
 import Link from "next/link";
 import Image from "next/image";
 import { PageShell } from "@/components/layout/PageShell";
-import { partners } from "@/data/partners";
+import { getPartners } from "@/lib/content/partners";
 
 export const metadata: Metadata = sayfaMeta({
   title: "Referanslar",
   description:
-    "Havadan Harita'nın birlikte çalıştığı kurumlar ve iş ortakları; CartaX görüntüleme platformunun geliştiricisi Fixurelabs dahil.",
+    "Havadan Harita'nın birlikte çalıştığı kurumlar ve iş ortakları.",
   path: "/referanslar",
 });
 
-/** Serit ile ayni kaynak: acilistaki logolar buradaki bolumlere baglaniyor. */
-const EMPTY_SLOTS = Math.max(0, 6 - partners.length);
-
-export default function ReferencesPage() {
+export default async function ReferencesPage() {
+  const partners = await getPartners();
+  const emptySlots = Math.max(0, 6 - partners.length);
   return (
     <>
       {/* Her ortak bir Organization, urunu bir SoftwareApplication.
@@ -75,7 +74,7 @@ export default function ReferencesPage() {
               </li>
             ))}
 
-            {Array.from({ length: EMPTY_SLOTS }, (_, i) => (
+            {Array.from({ length: emptySlots }, (_, i) => (
               <li
                 key={`slot-${i}`}
                 className="flex h-24 items-center justify-center bg-carbon/40"

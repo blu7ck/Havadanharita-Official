@@ -7,6 +7,7 @@ import { ServiceFrame } from "@/components/services/ServiceFrame";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { orgRef, organizationNode, partnerNodes } from "@/lib/structured-data";
 import { partnersForService, type Partner } from "@/data/partners";
+import { getPartners } from "@/lib/content/partners";
 import type { Service } from "@/data/service-types";
 import type { City } from "@/data/city-types";
 import { getServices, getServiceBySlug } from "@/lib/content/services";
@@ -61,7 +62,11 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [services, cities] = await Promise.all([getServices(), getCities()]);
+  const [services, cities, allPartners] = await Promise.all([
+    getServices(),
+    getCities(),
+    getPartners(),
+  ]);
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
 
@@ -73,7 +78,7 @@ export default async function ServiceDetailPage({
   const relatedCities = cities.filter((c) => c.projects.some((p) => p.serviceSlug === service.slug));
 
   /* Bu hizmete bagli is ortaklari - veride tanimli (bkz. data/partners.ts). */
-  const partners = partnersForService(service.slug);
+  const partners = partnersForService(service.slug, allPartners);
 
   return (
     <>

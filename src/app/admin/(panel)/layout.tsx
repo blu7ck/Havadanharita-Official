@@ -15,6 +15,7 @@ const NAV = [
   { href: "/admin", label: "Genel bakış", exact: true },
   { href: "/admin/hizmetler", label: "Hizmetler", exact: false },
   { href: "/admin/sahalar", label: "Sahalar", exact: false },
+  { href: "/admin/referanslar", label: "Referanslar", exact: false },
   { href: "/admin/duzenle", label: "Düzenle", exact: false },
   { href: "/admin/talepler", label: "Talepler", exact: false },
 ];

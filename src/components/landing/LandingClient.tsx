@@ -15,6 +15,7 @@ import { useMediaQuery, CINEMATIC_QUERY } from "@/lib/use-media-query";
 import type { Service } from "@/data/service-types";
 import type { City } from "@/data/city-types";
 import type { LandingContent } from "@/data/landing";
+import type { Partner } from "@/data/partners";
 
 /* WebGL sahnesi sunucuda render edilemez; ayrica ilk boyamayi
    geciktirmemesi icin ayri parca olarak yukleniyor. */
@@ -45,6 +46,7 @@ export function LandingClient({
   services,
   cities,
   landing,
+  partners,
 }: {
   services: Service[];
   cities: City[];
@@ -52,6 +54,7 @@ export function LandingClient({
      app/admin/(panel)/duzenle). Bilesenlerde sabit metin birakmak,
      paneli yariya kadar calisan bir ozellik haline getirirdi. */
   landing: LandingContent;
+  partners: Partner[];
 }) {
   const cinematic = useMediaQuery(CINEMATIC_QUERY);
 
@@ -59,14 +62,14 @@ export function LandingClient({
     <LandingContentProvider content={landing}>
       <ServiceCatalogProvider services={services}>
         <CityCatalogProvider cities={cities}>
-          {cinematic ? <CinematicLanding /> : <MobileHome />}
+          {cinematic ? <CinematicLanding partners={partners} /> : <MobileHome partners={partners} />}
         </CityCatalogProvider>
       </ServiceCatalogProvider>
     </LandingContentProvider>
   );
 }
 
-function CinematicLanding() {
+function CinematicLanding({ partners }: { partners: Partner[] }) {
   return (
     <>
       <SceneRoot />
@@ -78,7 +81,7 @@ function CinematicLanding() {
           arasindan gecerken ekranda metin yok, yalnizca sahne. Iki anlati
           arasindaki nefes orasi. */}
       <main className="pointer-events-none fixed inset-0 z-10">
-        <HeroBeat />
+        <HeroBeat partners={partners} />
         <ServicesBeat />
         <ContactBeat />
       </main>

@@ -6,6 +6,7 @@ import { LandingClient } from "@/components/landing/LandingClient";
 import { getServices } from "@/lib/content/services";
 import { getCities } from "@/lib/content/cities";
 import { getLandingContent } from "@/lib/content/landing";
+import { getPartners } from "@/lib/content/partners";
 
 /* Baslik ve aciklama kok layout'tan geliyor; burada yalnizca kanonik
    adres tanimlaniyor. Kok layout'a konamaz: kanonik miras alinan bir
@@ -20,10 +21,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [services, cities, landing] = await Promise.all([
+  const [services, cities, landing, partners] = await Promise.all([
     getServices(),
     getCities(),
     getLandingContent(),
+    getPartners(),
   ]);
 
   return (
@@ -34,7 +36,7 @@ export default async function Home() {
           sayfalardaki ayni kimlikli dugumlerle birlesiyor
           (bkz. lib/structured-data.ts). */}
       <JsonLd data={homeGraph()} />
-      <LandingClient services={services} cities={cities} landing={landing} />
+      <LandingClient services={services} cities={cities} landing={landing} partners={partners} />
     </>
   );
 }

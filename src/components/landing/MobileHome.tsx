@@ -11,6 +11,7 @@ import { useCityCatalog } from "@/components/map/CityCatalog";
 import { useLandingContent } from "./LandingContent";
 import { PartnerStrip } from "./PartnerStrip";
 import type { Service } from "@/data/service-types";
+import type { Partner } from "@/data/partners";
 
 /**
  * Kucuk ekranlarin karsilama ekrani.
@@ -42,7 +43,7 @@ import type { Service } from "@/data/service-types";
  */
 type PanelId = "hakkimizda" | "hizmetler" | "projeler";
 
-export function MobileHome() {
+export function MobileHome({ partners }: { partners: Partner[] }) {
   const landing = useLandingContent();
   const services = useServiceCatalog();
   const cities = useCityCatalog();
@@ -98,7 +99,7 @@ export function MobileHome() {
             aksi halde bir bolum acildiginda serit asagi itiliyor ve
             ekranin sabit kalmasi gereken ust yarisi her tiklamada
             yerinden oynuyordu. Acilan icerik seridin altina yaziliyor. */}
-        <PartnerStrip className="mt-10" />
+        <PartnerStrip partners={partners} className="mt-10" />
 
         {/* --- Acilan bolum --- */}
         {open === "hakkimizda" && (

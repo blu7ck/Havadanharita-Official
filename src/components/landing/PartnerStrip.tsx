@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { featuredPartners, PARTNER_SLOT_COUNT } from "@/data/partners";
+import { PARTNER_SLOT_COUNT, type Partner } from "@/data/partners";
 
 /**
  * Referans seridi - kesintisiz yatay akis.
@@ -32,12 +32,17 @@ import { featuredPartners, PARTNER_SLOT_COUNT } from "@/data/partners";
  */
 const EDGE_MASK = "linear-gradient(to right, transparent, #000 7%, #000 93%, transparent)";
 
-/* Serit veriden besleniyor (bkz. data/partners.ts): hangi kurumun burada
-   gosterilecegi admin panelden secilecek. Sinir yok - `featuredPartners`
-   altiyi asarsa bos slot kalmiyor, hepsi seride giriyor. */
-const emptySlots = Math.max(0, PARTNER_SLOT_COUNT - featuredPartners.length);
-
-export function PartnerStrip({ className = "" }: { className?: string }) {
+export function PartnerStrip({
+  partners,
+  className = "",
+}: {
+  partners: Partner[];
+  className?: string;
+}) {
+  const featuredPartners = partners
+    .filter((partner) => partner.featured)
+    .sort((a, b) => a.order - b.order);
+  const emptySlots = Math.max(0, PARTNER_SLOT_COUNT - featuredPartners.length);
   const slots: ({ kind: "logo"; partner: (typeof featuredPartners)[number] } | { kind: "slot"; index: number })[] = [
     ...featuredPartners.map((partner) => ({ kind: "logo" as const, partner })),
     ...Array.from({ length: emptySlots }, (_, index) => ({ kind: "slot" as const, index })),
@@ -57,7 +62,11 @@ export function PartnerStrip({ className = "" }: { className?: string }) {
                 {slot.kind === "logo" ? (
                   <PartnerLogo partner={slot.partner} live={copy === 0} />
                 ) : (
-                  <EmptySlot index={slot.index} live={copy === 0} />
+                  <EmptySlot
+                    index={slot.index}
+                    total={featuredPartners.length}
+                    live={copy === 0}
+                  />
                 )}
               </li>
             ))}
@@ -85,7 +94,7 @@ function PartnerLogo({
   partner,
   live,
 }: {
-  partner: (typeof featuredPartners)[number];
+  partner: Partner;
   live: boolean;
 }) {
   return (
@@ -112,7 +121,7 @@ function PartnerLogo({
    Bunlar da referans sayfasina gidiyor - serit tek bir tiklanabilir birim
    gibi davraniyor; ziyaretci dolu mu bos mu kutuya denk geldigini
    hesaplamak zorunda kalmiyor. */
-function EmptySlot({ index, live }: { index: number; live: boolean }) {
+function EmptySlot({ index, total, live }: { index: number; total: number; live: boolean }) {
   return (
     <Link
       href="/referanslar"
@@ -123,7 +132,7 @@ function EmptySlot({ index, live }: { index: number; live: boolean }) {
                   outline-none focus-visible:ring-2 focus-visible:ring-brand`}
     >
       <span className="telemetry text-[0.625rem] text-steel">
-        REF·{String(featuredPartners.length + index + 1).padStart(2, "0")}
+        REF·{String(total + index + 1).padStart(2, "0")}
       </span>
     </Link>
   );

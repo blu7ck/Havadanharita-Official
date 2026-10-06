@@ -8,6 +8,7 @@ import { BeatLayer } from "./BeatLayer";
 import { BEATS } from "@/lib/timeline";
 import { useLandingContent } from "./LandingContent";
 import type { LandingStep } from "@/data/landing";
+import type { Partner } from "@/data/partners";
 
 /**
  * Acilis: atmosfer sinirinda karsilama.
@@ -26,7 +27,7 @@ import type { LandingStep } from "@/data/landing";
    adimlari). Onceki sabit dizi src/data/landing.ts icinde YEDEK olarak
    duruyor: Supabase erisilemezse sahne yine ayni uc adimla aciliyor. */
 
-export function HeroBeat() {
+export function HeroBeat({ partners }: { partners: Partner[] }) {
   const landing = useLandingContent();
 
   return (
@@ -49,7 +50,7 @@ export function HeroBeat() {
               buyutmek yuksekligi de buyutuyor ve navbar 60svh'de duruyor. */}
           <LogoStacked className="w-[min(47.5rem,88vw,62svh)]" />
 
-          <PartnerStrip className="mt-4 max-w-4xl" />
+          <PartnerStrip partners={partners} className="mt-4 max-w-4xl" />
         </div>
 
         {/* Navbar 60svh'de; bu blok onun altindaki alt bant.

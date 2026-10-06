@@ -2,7 +2,7 @@ import { getServices } from "@/lib/content/services";
 import { getRoutableProjects } from "@/lib/content/projects";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { company, offices } from "@/data/company";
-import { partners } from "@/data/partners";
+import { getPartners } from "@/lib/content/partners";
 
 /**
  * /llms.txt — uretken arama motorlari ve dil modelleri icin site haritasi.
@@ -25,7 +25,11 @@ import { partners } from "@/data/partners";
 export const dynamic = "force-static";
 
 export async function GET() {
-  const [services, projects] = await Promise.all([getServices(), getRoutableProjects()]);
+  const [services, projects, partners] = await Promise.all([
+    getServices(),
+    getRoutableProjects(),
+    getPartners(),
+  ]);
 
   const lines: string[] = [];
 

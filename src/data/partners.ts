@@ -6,8 +6,8 @@
  * Seritteki her logo referans sayfasindaki kendi bolumune baglaniyor, yani
  * ziyaretci seritten tum bilgiye ulasabiliyor.
  *
- * Admin panel bu semayi yonetecek: hangi kurumun seritte gosterilecegi
- * (`featured`) ve siralamasi (`order`) oradan secilecek.
+ * Bu dosya Supabase erisilemediginde kullanilan yedektir. Normalde
+ * referanslar admin panelinden yonetilir.
  */
 export type Partner = {
   id: string;
@@ -33,6 +33,8 @@ export type Partner = {
   featured: boolean;
   /** Seritteki siralama (kucuk once) */
   order: number;
+  /** Site genelinde yayinda mi */
+  published: boolean;
 };
 
 export const partners: Partner[] = [
@@ -51,18 +53,49 @@ export const partners: Partner[] = [
     },
     featured: true,
     order: 1,
+    published: true,
   },
 ];
 
-/** Bir hizmete bagli ortaklar. Bos dizi donebilir. */
-export function partnersForService(slug: string): Partner[] {
-  return partners.filter((p) => p.serviceSlug === slug).sort((a, b) => a.order - b.order);
+export type PartnerDraft = {
+  id: string | null;
+  name: string;
+  logoSrc: string;
+  logoWidth: number;
+  logoHeight: number;
+  website: string;
+  role: string;
+  serviceSlug: string;
+  productName: string;
+  productUrl: string;
+  productDescription: string;
+  featured: boolean;
+  published: boolean;
+  sortOrder: number;
+};
+
+export function emptyPartnerDraft(): PartnerDraft {
+  return {
+    id: null,
+    name: "",
+    logoSrc: "",
+    logoWidth: 1000,
+    logoHeight: 300,
+    website: "",
+    role: "",
+    serviceSlug: "",
+    productName: "",
+    productUrl: "",
+    productDescription: "",
+    featured: false,
+    published: true,
+    sortOrder: 10,
+  };
 }
 
-/** Acilis seridinde gosterilecekler, siralanmis. */
-export const featuredPartners = partners
-  .filter((p) => p.featured)
-  .sort((a, b) => a.order - b.order);
+/** Bir hizmete bagli ortaklar. Bos dizi donebilir. */
+export function partnersForService(slug: string, all: Partner[]): Partner[] {
+  return all.filter((p) => p.serviceSlug === slug).sort((a, b) => a.order - b.order);
+}
 
-/** Seritte logo gelene kadar duran bos slot sayisi. */
 export const PARTNER_SLOT_COUNT = 6;
