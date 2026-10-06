@@ -26,7 +26,7 @@ export const company = {
   phone: { display: "+90 506 955 86 86", href: "tel:+905069558686" },
   email: "info@havadanharita.com",
   linkedin: "https://www.linkedin.com/in/havadanharita",
-  instagram: "https://www.instagram.com/havadanharita/",
+  instagram: "https://www.instagram.com/havadan.harita/",
 } as const;
 
 export const offices: Office[] = [
