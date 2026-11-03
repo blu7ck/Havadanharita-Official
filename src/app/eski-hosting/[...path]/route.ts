@@ -47,6 +47,12 @@ const HOSTING_CERT_SHA256 =
   "E0:DA:2C:37:5F:B8:D8:7F:06:29:E6:C8:78:C6:0A:58:8E:B2:C6:68:87:46:5A:C2:8D:A2:19:42:FB:7E:67:08";
 const PREFIX = "/eski-hosting";
 
+/* TLS oturum devami (session resumption) KAPALI. Devam eden oturumda sunucu
+   sertifikayi yeniden gondermez, parmak izi okunamaz ve baglanti reddedilir;
+   ilk istekten sonraki her yeni baglanti 502 veriyordu. Acik kalan
+   (keep-alive) baglantilar sorun degil, onlarda sertifika zaten okunmus. */
+const hostingAgent = new https.Agent({ keepAlive: true, maxCachedSessions: 0 });
+
 /* Tarayicidan hostinge aktarilan basliklar. Range, Potree gibi
    goruntuleyicilerin buyuk .bin dosyalarini parca parca okumasi icin sart.
    Accept-Encoding bilincli olarak aktarilmiyor: sikistirmayi Vercel yapiyor,
@@ -106,6 +112,7 @@ async function proxy(request: NextRequest, method: "GET" | "HEAD"): Promise<Resp
         timeout: 20_000,
         /* Kontrol asagida, yanit kullanilmadan once yapiliyor. */
         rejectUnauthorized: false,
+        agent: hostingAgent,
       },
       (res) => {
         const socket = res.socket as TLSSocket;
