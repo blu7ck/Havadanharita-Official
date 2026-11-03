@@ -1,5 +1,6 @@
 import https from "node:https";
 import { Readable } from "node:stream";
+import type { TLSSocket } from "node:tls";
 import type { NextRequest } from "next/server";
 
 /**
@@ -18,15 +19,32 @@ import type { NextRequest } from "next/server";
  * Neden dogrudan IP + Host basligi: hosting sunucusu (Plesk) dosyayi
  * yalnizca tanidigi bir alan adiyla veriyor; IP ile istenince 404. Tanidigi
  * ad da www — ama www DNS'te Vercel'e gidiyor. Bu yuzden baglanti IP'ye
- * aciliyor, TLS ve Host basliginda www kullaniliyor (sertifika www icin
- * gecerli, dogrulama kapatilmadi). Bunu yalnizca node:https yapabiliyor;
- * fetch Host basligini degistirmeye izin vermiyor.
+ * aciliyor, TLS ve Host basliginda www kullaniliyor. Bunu yalnizca
+ * node:https yapabiliyor; fetch Host basligini degistirmeye izin vermiyor.
  *
- * IHS hosting sunucusu degisirse yalnizca HOSTING_IP guncellenir
- * (FTP'deki sunucu adresi ile ayni).
+ * Sertifika neden sabitlendi: hostingdeki Let's Encrypt sertifikasi
+ * 1 Kasim 2026'da doldu ve YENILENEMEZ — Let's Encrypt alan adinin o
+ * sunucuyu gosterdigini dogrulamak istiyor, alan adi ise artik Vercel'i
+ * gosteriyor. IHS paneli de alt alan adina sertifika vermiyor. Bu yuzden
+ * baglanti, zincir dogrulamasi gecmese bile, YALNIZCA asagidaki parmak
+ * izine sahip sertifikayla kabul ediliyor. Ayni sertifikayi sunabilmek icin
+ * hostingdeki ozel anahtar gerekir; araya giren biri bunu taklit edemez.
+ * Hostinge ileride gecerli bir sertifika gelirse baglanti normal yoldan
+ * gecer, sabitlemeye gerek kalmaz.
+ *
+ * Kopru yine 502 verirse: Vercel loglarinda "eski-hosting" satirina bak.
+ * "tanimsiz sertifika" yaziyorsa hostingdeki sertifika degismistir; yeni
+ * parmak izi su komutla alinip HOSTING_CERT_SHA256'ya yazilir:
+ *   openssl s_client -connect 185.216.113.60:443 -servername www.havadanharita.com \
+ *     </dev/null | openssl x509 -noout -fingerprint -sha256
+ *
+ * IHS hosting sunucusu degisirse HOSTING_IP guncellenir (FTP'deki sunucu
+ * adresi ile ayni) ve parmak izi yukaridaki gibi yeniden alinir.
  */
 const HOSTING_IP = "185.216.113.60";
 const HOSTING_NAME = "www.havadanharita.com";
+const HOSTING_CERT_SHA256 =
+  "E0:DA:2C:37:5F:B8:D8:7F:06:29:E6:C8:78:C6:0A:58:8E:B2:C6:68:87:46:5A:C2:8D:A2:19:42:FB:7E:67:08";
 const PREFIX = "/eski-hosting";
 
 /* Tarayicidan hostinge aktarilan basliklar. Range, Potree gibi
@@ -86,13 +104,27 @@ async function proxy(request: NextRequest, method: "GET" | "HEAD"): Promise<Resp
         path: `${path}${search}`,
         headers,
         timeout: 20_000,
+        /* Kontrol asagida, yanit kullanilmadan once yapiliyor. */
+        rejectUnauthorized: false,
       },
-      resolve,
+      (res) => {
+        const socket = res.socket as TLSSocket;
+        /* Baglanti kapanmissa getPeerCertificate() null doner; o da reddedilir. */
+        if (!socket.authorized && socket.getPeerCertificate()?.fingerprint256 !== HOSTING_CERT_SHA256) {
+          res.destroy();
+          reject(new Error(`tanimsiz sertifika (${socket.authorizationError})`));
+          return;
+        }
+        resolve(res);
+      },
     );
     req.on("timeout", () => req.destroy(new Error("hosting zaman asimi")));
     req.on("error", reject);
     req.end();
-  }).catch(() => null);
+  }).catch((error: unknown) => {
+    console.error("eski-hosting:", error instanceof Error ? error.message : error);
+    return null;
+  });
 
   if (!upstream) {
     return new Response("Dosya sunucusuna ulasilamadi.", { status: 502 });
