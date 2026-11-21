@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Navbar } from "@/components/nav/Navbar";
 import { LogoLockup } from "@/components/brand/Logo";
+import { PoweredByFixurelabs } from "@/components/brand/PoweredByFixurelabs";
 import { SmoothScroll } from "@/components/scroll/SmoothScroll";
 import { company, offices } from "@/data/company";
 
@@ -117,6 +118,7 @@ export function SiteFooter() {
             {company.legalName}
             <br />© {new Date().getFullYear()}
           </p>
+          <PoweredByFixurelabs className="mt-4" />
         </div>
       </div>
     </footer>

@@ -387,7 +387,7 @@ export const services: Service[] = [
       },
       {
         q: "Model tarayıcıdan görüntülenebilir mi?",
-        a: "Evet. Üretilen model 3D Tiles formatına dönüştürülerek iş ortağımız Fixurelabs'in ürünü CartaX üzerinde yayınlanabilir; ekipler yazılım kurmadan tarayıcıdan inceleyip paylaşabilir.",
+        a: "Evet. Üretilen model 3D Tiles formatına dönüştürülerek web üzerinde yayınlanabilir; ekipler yazılım kurmadan tarayıcıdan inceleyip paylaşabilir.",
       },
     ],
     icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 3v18 M4 7.5l8 4.5 8-4.5",
@@ -591,7 +591,7 @@ export const services: Service[] = [
     lead: "Teslim edilen verinin dosya olarak kalmayıp kullanılabilir hale gelmesi.",
     intro: [
       "Coğrafi veri üretiminin en sık takıldığı yer teslimden sonrasıdır: gigabaytlarca nokta bulutu ve ortofoto, açmak için özel yazılım ve güçlü donanım isteyen dosyalar olarak arşive girer. Veriyi görmesi gereken kişilerin çoğu bu araçlara sahip değildir.",
-      "İş ortağımız Fixurelabs'in ürünü CartaX bu boşluğu kapatır. Teslim edilen ortofoto, nokta bulutu ve 3B modeller tarayıcı üzerinden görüntülenebilir; ekipler veriyi indirmeden inceleyebilir, ölçüm alabilir ve bağlantı paylaşarak aynı sahayı birlikte konuşabilir.",
+      "Teslim edilen ortofoto, nokta bulutu ve 3B modeller tarayıcı tabanlı bir görüntüleme platformunda yayınlanır; ekipler veriyi indirmeden inceleyebilir, ölçüm alabilir ve bağlantı paylaşarak aynı sahayı birlikte konuşabilir.",
       "İhtiyaç bunun ötesine geçtiğinde — kurumun kendi sistemine entegrasyon, özel görüntüleme akışı veya veri servisleri — çözüm proje bazlı geliştirilir.",
     ],
     steps: [
@@ -605,7 +605,7 @@ export const services: Service[] = [
       },
       {
         title: "Yayın",
-        body: "Veri CartaX üzerinde yayınlanır; ekip üyeleri ve paydaşlar için erişim tanımlanır.",
+        body: "Veri web üzerinde yayınlanır; ekip üyeleri ve paydaşlar için erişim tanımlanır.",
       },
       {
         title: "Entegrasyon",
@@ -619,20 +619,15 @@ export const services: Service[] = [
       "Kurum sistemine veri entegrasyonu",
       "Dönemsel verilerin tek yerde karşılaştırılması",
     ],
-    outputs: ["CartaX üzerinde yayın", "Ekip içi paylaşım ve yorum", "Kurum sistemine entegrasyon"],
+    outputs: ["Web üzerinde yayın", "Ekip içi paylaşım ve yorum", "Kurum sistemine entegrasyon"],
     spec: { label: "Erişim", value: "Tarayıcı, kurulum gerektirmez" },
     details: [
       { label: "Erişim", value: "Tarayıcı üzerinden, kurulum yok" },
       { label: "Desteklenen veri", value: "Ortofoto, nokta bulutu, 3B model" },
       { label: "Paylaşım", value: "Bağlantı ile, yetki tanımlı" },
-      { label: "İş ortağı", value: "Fixurelabs — CartaX" },
       { label: "Entegrasyon", value: "Proje bazlı geliştirme" },
     ],
     faq: [
-      {
-        q: "CartaX nedir?",
-        a: "CartaX, iş ortağımız Fixurelabs tarafından geliştirilen coğrafi veri görüntüleme ve paylaşım platformudur. Ortofoto, nokta bulutu ve 3B modellerin tarayıcı üzerinden, yazılım kurulmadan incelenmesini sağlar.",
-      },
       {
         q: "Veriyi görmek için yazılım satın almamız gerekiyor mu?",
         a: "Hayır. Yayınlanan veri bağlantı üzerinden tarayıcıda açılır; görüntülemek için ek yazılım veya güçlü donanım gerekmez. Ham dosyalar ayrıca standart formatlarda teslim edilir.",
@@ -643,7 +638,7 @@ export const services: Service[] = [
       },
     ],
     icon: "M9 6l-5 6 5 6 M15 6l5 6-5 6",
-    media: { kind: "video", alt: "CartaX üzerinde tarayıcıdan görüntülenen nokta bulutu" },
+    media: { kind: "video", alt: "Tarayıcıdan görüntülenen nokta bulutu" },
   },
 ];
 

@@ -97,25 +97,6 @@ export function LandingForm({
           </div>
         </Section>
 
-        <Section
-          title="İş birliği cümlesi"
-          where="Süreç adımlarının altında, başında CartaX işareti duran italik satır."
-        >
-          <Field
-            label="Cümle"
-            value={draft.partnerNote}
-            onChange={(v) => set("partnerNote", v)}
-            multiline
-            hint="Cümlenin başındaki CartaX işareti sabittir; buraya yazdığınız metin onun devamıdır."
-          />
-          <Field
-            className="mt-3"
-            label="Bağlantı yazısı"
-            value={draft.partnerLinkLabel}
-            onChange={(v) => set("partnerLinkLabel", v)}
-            hint="Yazılım hizmeti sayfasına giden bağlantının metni."
-          />
-        </Section>
 
         <Section
           title="Harita sahnesi"

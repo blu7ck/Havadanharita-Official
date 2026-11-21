@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { LogoStacked } from "@/components/brand/Logo";
 import { SocialLinks } from "@/components/brand/SocialLinks";
@@ -112,12 +111,9 @@ export function MobileHome({ partners }: { partners: Partner[] }) {
 
             <SocialLinks className="mt-4" />
 
-            {/* Surec ve CartaX satiri burada: ikisi de "nasil calisiyoruz"
-                sorusunun cevabi - biri sahadaki adimlari, oteki teslim
-                edilen veriye nasil eristigini anlatiyor. Ekranin altinda
-                ayri bolumler olarak durduklarinda hangi baglama ait
-                olduklari belirsizdi, ustelik CartaX satiri tek basina
-                kalmisti. */}
+            {/* Surec satiri burada: "nasil calisiyoruz" sorusunun cevabi.
+                Altindaki CartaX satiri 2026-11-21'de KALKTI (sahip): CartaX
+                tanitimi bu siteden cikti; gomulu goruntuleyici kaldi. */}
             {landing.heroSteps.length > 0 && (
               <div className="mt-8 border-t border-ash/60 pt-6">
                 <span className="tech-label block">Nasıl çalışıyoruz</span>
@@ -125,27 +121,6 @@ export function MobileHome({ partners }: { partners: Partner[] }) {
               </div>
             )}
 
-            <p className="mt-8 text-[0.875rem] italic leading-relaxed text-mist">
-              <a
-                href="https://cartax.world"
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label="CartaX — yeni sekmede açılır"
-                className="inline-block rounded align-[-0.2em] transition-opacity hover:opacity-75
-                           outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                <Image
-                  src="/brand/cartax-logo-signature.png"
-                  alt="CartaX"
-                  width={1016}
-                  height={300}
-                  className="block h-[1.15em] w-auto"
-                />
-              </a>{" "}
-              {landing.partnerNote}
-            </p>
-
-            <PanelLink href="/hizmetler/yazilim">{landing.partnerLinkLabel}</PanelLink>
           </Panel>
         )}
 

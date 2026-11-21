@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { LogoStacked } from "@/components/brand/Logo";
 import { PartnerStrip } from "./PartnerStrip";
 import { BeatLayer } from "./BeatLayer";
@@ -15,7 +13,10 @@ import type { Partner } from "@/data/partners";
  *
  * Dikey siralama:
  *   logo -> referans seridi -> [navbar, kendi katmaninda 60svh] ->
- *   surec olcegi -> is birligi cumlesi
+ *   surec olcegi
+ *
+ * "Is birligi cumlesi" (CartaX isareti + cumle + yazilim bagi) 2026-11-21'de
+ * KALKTI (sahip): CartaX tanitimi bu siteden cikti; gomulu goruntuleyici kaldi.
  *
  * Referans seridi logonun hemen altina alindi: marka isaretinin ardindan
  * "kimlerle calisiyoruz" gelmesi dogal bir sira, ustelik serit ile logo
@@ -63,7 +64,6 @@ export function HeroBeat({ partners }: { partners: Partner[] }) {
             sag kenarina yapisiyor ve uc sutun birbirinden kopuyordu. */}
         <div className="mx-auto mt-auto w-full max-w-[92rem] shrink-0 pb-[6svh]">
           <ProcessScale steps={landing.heroSteps} />
-          <PartnerNote note={landing.partnerNote} linkLabel={landing.partnerLinkLabel} />
         </div>
       </div>
     </BeatLayer>
@@ -128,53 +128,3 @@ function ProcessScale({ steps }: { steps: LandingStep[] }) {
   );
 }
 
-/**
- * Is birligi notu.
- *
- * Cumlenin ilk "CartaX" kelimesinin YERINE wordmark geciyor - urun adi
- * kendi harfleriyle yaziliyor. Isaret `em` biriminde olculendigi icin
- * metinle birlikte buyuyup kuculuyor ve satir icinde oturuyor.
- *
- * Isaret cartax.world adresine baglaniyor (yeni sekme).
- * "Fixurelabs" bu cumlede gecmiyor; referans seridinde zaten kendi
- * logosuyla duruyor ve /hizmetler/yazilim sayfasinda duz metin olarak
- * anlatiliyor - burada tekrar etmenin bir kazanci yok.
- *
- * Genislik sinirlanmiyor - cumle tek satirda kalmali; kapsayici bant
- * zaten 92rem ile sinirli.
- */
-function PartnerNote({ note, linkLabel }: { note: string; linkLabel: string }) {
-  return (
-    <p className="mt-5 text-center text-[0.875rem] italic leading-relaxed text-mist">
-      <a
-        href="https://cartax.world"
-        target="_blank"
-        rel="noreferrer noopener"
-        data-lidar-target
-        aria-label="CartaX — yeni sekmede açılır"
-        className="inline-block rounded align-[-0.2em] transition-opacity hover:opacity-75
-                   outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        <Image
-          src="/brand/cartax-logo-signature.png"
-          alt="CartaX"
-          width={1016}
-          height={300}
-          className="block h-[1.15em] w-auto"
-        />
-      </a>{" "}
-      {note}{" "}
-      {/* not-italic: cumlenin tamami italik, baglanti degil - italik
-          burada CartaX cumlesini yan not olarak isaretliyor, eylem
-          cagrisini degil. */}
-      <Link
-        href="/hizmetler/yazilim"
-        data-lidar-target
-        className="whitespace-nowrap not-italic text-brand transition-colors hover:text-brand-bright
-                   outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        {linkLabel} <span aria-hidden="true">→</span>
-      </Link>
-    </p>
-  );
-}

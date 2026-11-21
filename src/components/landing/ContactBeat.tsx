@@ -5,6 +5,7 @@ import { BeatLayer } from "./BeatLayer";
 import { BEATS } from "@/lib/timeline";
 import { company, offices } from "@/data/company";
 import { SocialLinks } from "@/components/brand/SocialLinks";
+import { PoweredByFixurelabs } from "@/components/brand/PoweredByFixurelabs";
 import { useLandingContent } from "./LandingContent";
 
 /**
@@ -86,6 +87,11 @@ export function ContactBeat() {
             Teklif alın
             <span aria-hidden="true">→</span>
           </Link>
+
+          {/* Masaüstü açılışında altbilgi yok; atıf kapanış sahnesinde duruyor. */}
+          <div className="mt-8">
+            <PoweredByFixurelabs />
+          </div>
         </div>
       </div>
     </BeatLayer>

@@ -37,25 +37,12 @@ export type Partner = {
   published: boolean;
 };
 
-export const partners: Partner[] = [
-  {
-    id: "fixurelabs",
-    name: "Fixurelabs",
-    logo: { src: "/brand/fixurelabs-logo-signature.png", width: 2544, height: 658 },
-    website: "https://fixurelabs.dev",
-    role: "Yazılım iş ortağı — coğrafi veri görüntüleme platformu CartaX'in geliştiricisi",
-    serviceSlug: "yazilim",
-    product: {
-      name: "CartaX",
-      url: "https://cartax.world",
-      description:
-        "Coğrafi veri görüntüleme platformu: ortofoto, nokta bulutu ve üç boyutlu modeller tarayıcıdan açılıyor; kurulum, lisans ve indirme gerekmiyor.",
-    },
-    featured: true,
-    order: 1,
-    published: true,
-  },
-];
+/* 2026-11-21: Fixurelabs "is ortagi" karti KALKTI (sahip). Kartin CartaX
+   tanitimi, arama motorlari ve yapay zeka yanitlarinda CartaX'i "Havadan
+   Harita icin yapilmis bir goruntuleyici" diye anlattiriyordu. Yerine yalniz
+   altbilgide "powered by Fixurelabs" atfi var (components/brand/
+   PoweredByFixurelabs). Panelde baska bir referans eklenebilir. */
+export const partners: Partner[] = [];
 
 export type PartnerDraft = {
   id: string | null;
